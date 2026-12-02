@@ -50,6 +50,16 @@ extern "C"
 				sev = SeverityEnum::Info;
 				break;
 		}
+		if (sev == SeverityEnum::Warning && isPattern(str, "warning: failed to link import function (wasi", "", ""))
+		{
+			static bool reported = false;
+			if (!reported)
+			{
+				reported = true;
+				CAGE_LOG(SeverityEnum::Warning, "wasm", "wasi is not supported, messages about missing wasi functions will be ignored");
+			}
+			return;
+		}
 		CAGE_LOG(sev, "wasm-log", str);
 	}
 }
