@@ -871,7 +871,7 @@ namespace cage
 #elif defined(CAGE_SYSTEM_MAC)
 				// ~/Library/Application Support
 				const char *home = std::getenv("HOME");
-				return pathSimplify(Stringizer() + (home ? home : "") + "Library/Application Support");
+				return pathSimplify(Stringizer() + (home ? home : "") + "/Library/Application Support");
 #else
 				// $XDG_DATA_HOME or ~/.local/share
 				const char *xdg = std::getenv("XDG_DATA_HOME");
@@ -880,7 +880,7 @@ namespace cage
 				else
 				{
 					const char *home = std::getenv("HOME");
-					return pathSimplify(Stringizer() + (home ? home : "") + ".local/share");
+					return pathSimplify(Stringizer() + (home ? home : "") + "/.local/share");
 				}
 #endif
 			}();
