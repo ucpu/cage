@@ -1,10 +1,12 @@
 Assets
 ======
+
 Defines list of assets and their properties for conversion.
 
 
 Format
 ------
+
 Each section must contain the ``scheme`` key, with the name of a scheme file that defines how to convert assets in this section.
 It may contain any number of additional properties, as defined in the scheme file.
 It may contain multiple asset names to convert with the same set of properties.
@@ -13,7 +15,7 @@ It may contain multiple asset names to convert with the same set of properties.
 Example ``scene.assets``
 ------------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	[]
 	scheme = model

@@ -31,3 +31,18 @@ autosectionlabel_prefix_document = True
 
 html_theme = 'furo'
 html_static_path = ['_static']
+
+
+# -- styles for syntax highlighting (all languages) -------------------------------------------------
+
+pygments_style = "tango"
+pygments_dark_style = "lightbulb"
+
+# -- syntax highlighting for cage ini files -------------------------------------------------
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent / "_ext"))
+from cage_ini import CageIniLexer
+def setup(app):
+    app.add_lexer("cageini", CageIniLexer)

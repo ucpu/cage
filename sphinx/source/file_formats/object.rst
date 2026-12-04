@@ -1,5 +1,6 @@
 Object
 ======
+
 Defines a collection of models to render together as a single object.
 May be separated into multiple LODs (levels of detail).
 May also contain additional values used as defaults in the engine at runtine, if not provided by the game.
@@ -37,7 +38,7 @@ Lods
 Example ``lods.object``
 ------------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	#[render]
 	#color = 0.4, 0.2, 1

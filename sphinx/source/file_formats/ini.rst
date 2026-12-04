@@ -1,5 +1,6 @@
 Ini
 ===
+
 This format is used for most text files in Cage.
 
 It is slightly modified from the original ini.
@@ -8,7 +9,7 @@ It is slightly modified from the original ini.
 Basic example
 -------------
 
-.. code-block:: none
+.. code-block:: cageini
 
 	# hash character is used to start a comment
 
@@ -23,9 +24,10 @@ Basic example
 
 Advanced example
 ----------------
+
 This example focuses on changes from the original format.
 
-.. code-block:: none
+.. code-block:: cageini
 
 	[] # empty section name is replaced with numerical index, 0 in this case
 	aaa # key/value pair without = has the key replaced by numerical index, 0 in this case
