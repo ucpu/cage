@@ -1,12 +1,13 @@
 Pack
 ====
+
 Packages multiple assets names into one asset for simpler loading.
 
 
 Example ``scene.pack``
 ------------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	[]
 	MosquitoInAmber.object

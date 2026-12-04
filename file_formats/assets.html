@@ -7,7 +7,7 @@
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Assets - Cage documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
@@ -18,20 +18,20 @@
 
 <style>
   body {
-    --color-code-background: #f2f2f2;
-  --color-code-foreground: #1e1e1e;
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
   
   }
   @media not print {
     body[data-theme="dark"] {
-      --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+      --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
-        --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+        --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
       }
     }
@@ -260,57 +260,57 @@ It may contain multiple asset names to convert with the same set of properties.<
 </section>
 <section id="example-scene-assets">
 <h2>Example <code class="docutils literal notranslate"><span class="pre">scene.assets</span></code><a class="headerlink" href="#example-scene-assets" title="Link to this heading">¶</a></h2>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">model</span>
-<span class="na">material</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amber.cpm</span>
-<span class="na">scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">50</span>
-<span class="na">axes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">+x-z+y</span>
-<span class="na">MosquitoInAmber.glb?Amber</span>
+<div class="highlight-cageini notranslate"><div class="highlight"><pre><span></span><span class="k">[]</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> model</span>
+<span class="na">material </span><span class="o">=</span><span class="s"> amber.cpm</span>
+<span class="na">scale </span><span class="o">=</span><span class="s"> 50</span>
+<span class="na">axes </span><span class="o">=</span><span class="s"> +x-z+y</span>
+<span class="s">MosquitoInAmber.glb?Amber</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">model</span>
-<span class="na">material</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">mosquito.cpm</span>
-<span class="na">scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">50</span>
-<span class="na">axes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">+x-z+y</span>
-<span class="na">MosquitoInAmber.glb?Mosquito</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> model</span>
+<span class="na">material </span><span class="o">=</span><span class="s"> mosquito.cpm</span>
+<span class="na">scale </span><span class="o">=</span><span class="s"> 50</span>
+<span class="na">axes </span><span class="o">=</span><span class="s"> +x-z+y</span>
+<span class="s">MosquitoInAmber.glb?Mosquito</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">model</span>
-<span class="na">bones</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<span class="na">turtle.glb?BackFlippers</span>
-<span class="na">turtle.glb?Eyes</span>
-<span class="na">turtle.glb?Shell</span>
-<span class="na">turtle.glb?UpperBody</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> model</span>
+<span class="na">bones </span><span class="o">=</span><span class="s"> true</span>
+<span class="s">turtle.glb?BackFlippers</span>
+<span class="s">turtle.glb?Eyes</span>
+<span class="s">turtle.glb?Shell</span>
+<span class="s">turtle.glb?UpperBody</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">skeleton</span>
-<span class="na">turtle.glb;skeleton</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> skeleton</span>
+<span class="s">turtle.glb;skeleton</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">animation</span>
-<span class="na">turtle.glb?Swim</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> animation</span>
+<span class="s">turtle.glb?Swim</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">texture</span>
-<span class="na">srgb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<span class="na">turtle.glb?BackFlippers_albedo</span>
-<span class="na">turtle.glb?Shell_albedo</span>
-<span class="na">turtle.glb?UpperBody_albedo</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> texture</span>
+<span class="na">srgb </span><span class="o">=</span><span class="s"> true</span>
+<span class="s">turtle.glb?BackFlippers_albedo</span>
+<span class="s">turtle.glb?Shell_albedo</span>
+<span class="s">turtle.glb?UpperBody_albedo</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">texture</span>
-<span class="na">turtle.glb?BackFlippers_special</span>
-<span class="na">turtle.glb?Shell_special</span>
-<span class="na">turtle.glb?UpperBody_special</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> texture</span>
+<span class="s">turtle.glb?BackFlippers_special</span>
+<span class="s">turtle.glb?Shell_special</span>
+<span class="s">turtle.glb?UpperBody_special</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">object</span>
-<span class="na">MosquitoInAmber.object</span>
-<span class="na">turtle.object</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> object</span>
+<span class="s">MosquitoInAmber.object</span>
+<span class="s">turtle.object</span>
 
 <span class="k">[]</span>
-<span class="na">scheme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">pack</span>
-<span class="na">scene.pack</span>
+<span class="na">scheme </span><span class="o">=</span><span class="s"> pack</span>
+<span class="s">scene.pack</span>
 </pre></div>
 </div>
 </section>

@@ -7,7 +7,7 @@
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Ini - Cage documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
@@ -18,20 +18,20 @@
 
 <style>
   body {
-    --color-code-background: #f2f2f2;
-  --color-code-foreground: #1e1e1e;
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
   
   }
   @media not print {
     body[data-theme="dark"] {
-      --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+      --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
-        --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+        --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
       }
     }
@@ -255,48 +255,48 @@
 <p>It is slightly modified from the original ini.</p>
 <section id="basic-example">
 <h2>Basic example<a class="headerlink" href="#basic-example" title="Link to this heading">¶</a></h2>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span># hash character is used to start a comment
+<div class="highlight-cageini notranslate"><div class="highlight"><pre><span></span><span class="c1"># hash character is used to start a comment</span>
 
-[skinning] # section name
-level = 3 # key/value pairs
-experience = 12000
+<span class="k">[skinning]</span><span class="w"> </span><span class="c1"># section name</span>
+<span class="na">level </span><span class="o">=</span><span class="s"> 3 </span><span class="c1"># key/value pairs</span>
+<span class="na">experience </span><span class="o">=</span><span class="s"> 12000</span>
 
-[skinning/levels]
-linenCloth = 40
-leatherCloth = 13
+<span class="k">[skinning/levels]</span>
+<span class="na">linenCloth </span><span class="o">=</span><span class="s"> 40</span>
+<span class="na">leatherCloth </span><span class="o">=</span><span class="s"> 13</span>
 </pre></div>
 </div>
 </section>
 <section id="advanced-example">
 <h2>Advanced example<a class="headerlink" href="#advanced-example" title="Link to this heading">¶</a></h2>
 <p>This example focuses on changes from the original format.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>[] # empty section name is replaced with numerical index, 0 in this case
-aaa # key/value pair without = has the key replaced by numerical index, 0 in this case
-bbb # 1 = bbb
+<div class="highlight-cageini notranslate"><div class="highlight"><pre><span></span><span class="k">[]</span><span class="w"> </span><span class="c1"># empty section name is replaced with numerical index, 0 in this case</span>
+<span class="s">aaa </span><span class="c1"># key/value pair without = has the key replaced by numerical index, 0 in this case</span>
+<span class="s">bbb </span><span class="c1"># 1 = bbb</span>
 
-[] # 1
-ccc # numerical keys in different sections restart from 0
+<span class="k">[]</span><span class="w"> </span><span class="c1"># 1</span>
+<span class="s">ccc </span><span class="c1"># numerical keys in different sections restart from 0</span>
 
-[] # 2
-key = value # it is possible to mix named keys and unnamed, but be careful with numerical keys that may collide with the unnamed keys
-ddd # 0
+<span class="k">[]</span><span class="w"> </span><span class="c1"># 2</span>
+<span class="na">key </span><span class="o">=</span><span class="s"> value </span><span class="c1"># it is possible to mix named keys and unnamed, but be careful with numerical keys that may collide with the unnamed keys</span>
+<span class="s">ddd </span><span class="c1"># 0</span>
 
-[] # 3
- key      =      value    # names for both the key and value are trimmed
-Gandalf the Gray = human wizard # names may contain spaces in the middle, no escaping
-equal sign = == # values may contain equal sign, no escaping, but key cannot contain equal sign
-== # this is anonymous key with value of equal sign
+<span class="k">[]</span><span class="w"> </span><span class="c1"># 3</span>
+<span class="w"> </span><span class="na">key      </span><span class="o">=</span><span class="s">      value    </span><span class="c1"># names for both the key and value are trimmed</span>
+<span class="na">Gandalf the Gray </span><span class="o">=</span><span class="s"> human wizard </span><span class="c1"># names may contain spaces in the middle, no escaping</span>
+<span class="na">equal sign </span><span class="o">=</span><span class="s"> == </span><span class="c1"># values may contain equal sign, no escaping, but key cannot contain equal sign</span>
+<span class="o">=</span><span class="s">= </span><span class="c1"># this is anonymous key with value of equal sign</span>
 
-[specialCharacters]
-&amp;
-&quot; # this is ok, no escaping
-&#39;
-# this is just empty line, cannot have # in key nor in value
-= # this is unnamed key with empty value
+<span class="k">[specialCharacters]</span>
+<span class="s">&amp;</span>
+<span class="s">&quot; </span><span class="c1"># this is ok, no escaping</span>
+<span class="s">&#39;</span>
+<span class="c1"># this is just empty line, cannot have # in key nor in value</span>
+<span class="o">=</span><span class="s"> </span><span class="c1"># this is unnamed key with empty value</span>
 
-[chemicalBonds]
-c-c
-= c=c # make sure to use = to separate key from value
+<span class="k">[chemicalBonds]</span>
+<span class="s">c-c</span>
+<span class="o">=</span><span class="s"> c=c </span><span class="c1"># make sure to use = to separate key from value</span>
 </pre></div>
 </div>
 </section>

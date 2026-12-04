@@ -7,7 +7,7 @@
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Material - Cage documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
@@ -18,20 +18,20 @@
 
 <style>
   body {
-    --color-code-background: #f2f2f2;
-  --color-code-foreground: #1e1e1e;
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
   
   }
   @media not print {
     body[data-theme="dark"] {
-      --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+      --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
-        --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
+        --color-code-background: #1d2331;
+  --color-code-foreground: #d4d2c8;
   
       }
     }
@@ -254,61 +254,61 @@
 <p>Typically uses .cpm extension (Cage Pbr Material).</p>
 <section id="example-amber-cpm">
 <h2>Example <code class="docutils literal notranslate"><span class="pre">amber.cpm</span></code><a class="headerlink" href="#example-amber-cpm" title="Link to this heading">¶</a></h2>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[textures]</span>
-<span class="na">albedo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amber_albedo.png</span>
-<span class="na">special</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amber_special.png</span>
-<span class="na">normal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amber_normal.png</span>
+<div class="highlight-cageini notranslate"><div class="highlight"><pre><span></span><span class="k">[textures]</span>
+<span class="na">albedo </span><span class="o">=</span><span class="s"> amber_albedo.png</span>
+<span class="na">special </span><span class="o">=</span><span class="s"> amber_special.png</span>
+<span class="na">normal </span><span class="o">=</span><span class="s"> amber_normal.png</span>
 
 <span class="k">[render]</span>
-<span class="na">shader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">amber.glsl</span>
+<span class="na">shader </span><span class="o">=</span><span class="s"> amber.glsl</span>
 </pre></div>
 </div>
 </section>
 <section id="example-everything-cpm">
 <h2>Example <code class="docutils literal notranslate"><span class="pre">everything.cpm</span></code><a class="headerlink" href="#example-everything-cpm" title="Link to this heading">¶</a></h2>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[base]</span>
-<span class="na">albedo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0, 0, 0</span>
-<span class="na">intensity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">opacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<span class="na">roughness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<span class="na">metallic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<span class="na">emission</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
-<span class="na">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
+<div class="highlight-cageini notranslate"><div class="highlight"><pre><span></span><span class="k">[base]</span>
+<span class="na">albedo </span><span class="o">=</span><span class="s"> 0, 0, 0</span>
+<span class="na">intensity </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">opacity </span><span class="o">=</span><span class="s"> 0</span>
+<span class="na">roughness </span><span class="o">=</span><span class="s"> 0</span>
+<span class="na">metallic </span><span class="o">=</span><span class="s"> 0</span>
+<span class="na">emission </span><span class="o">=</span><span class="s"> 0</span>
+<span class="na">mask </span><span class="o">=</span><span class="s"> 0</span>
 
 <span class="k">[mult]</span>
-<span class="na">albedo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1, 1, 1</span>
-<span class="na">intensity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">opacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">roughness</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">metallic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">emission</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">mask</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">albedo </span><span class="o">=</span><span class="s"> 1, 1, 1</span>
+<span class="na">intensity </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">opacity </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">roughness </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">metallic </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">emission </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">mask </span><span class="o">=</span><span class="s"> 1</span>
 
 <span class="k">[textures]</span>
-<span class="na">albedo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">albedo.png</span>
-<span class="na">special</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">special.png</span>
-<span class="na">normal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">normal.png</span>
-<span class="na">custom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">custom.png</span>
+<span class="na">albedo </span><span class="o">=</span><span class="s"> albedo.png</span>
+<span class="na">special </span><span class="o">=</span><span class="s"> special.png</span>
+<span class="na">normal </span><span class="o">=</span><span class="s"> normal.png</span>
+<span class="na">custom </span><span class="o">=</span><span class="s"> custom.png</span>
 
 <span class="k">[render]</span>
-<span class="na">shader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">standard.glsl</span>
-<span class="na">layer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
+<span class="na">shader </span><span class="o">=</span><span class="s"> standard.glsl</span>
+<span class="na">layer </span><span class="o">=</span><span class="s"> 0</span>
 
 <span class="k">[animation]</span>
-<span class="na">duration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
-<span class="na">loop</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">duration </span><span class="o">=</span><span class="s"> 1</span>
+<span class="na">loop </span><span class="o">=</span><span class="s"> true</span>
 
 <span class="k">[flags]</span>
-<span class="na">cutOut</span>
-<span class="na">transparent</span>
-<span class="na">fade</span>
-<span class="na">orderIndependent</span>
-<span class="na">twoSided</span>
-<span class="na">noDepthTest</span>
-<span class="na">noDepthWrite</span>
-<span class="na">noLighting</span>
-<span class="na">noShadowCast</span>
-<span class="na">noCulling</span>
+<span class="s">cutOut</span>
+<span class="s">transparent</span>
+<span class="s">fade</span>
+<span class="s">orderIndependent</span>
+<span class="s">twoSided</span>
+<span class="s">noDepthTest</span>
+<span class="s">noDepthWrite</span>
+<span class="s">noLighting</span>
+<span class="s">noShadowCast</span>
+<span class="s">noCulling</span>
 </pre></div>
 </div>
 </section>
