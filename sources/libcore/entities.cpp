@@ -7,15 +7,7 @@
 #include <cage-core/flatBag.h>
 #include <cage-core/memoryAllocators.h>
 #include <cage-core/pointerRangeHolder.h>
-
-namespace std
-{
-	template<>
-	struct hash<cage::EntityId>
-	{
-		auto operator()(const cage::EntityId &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
+#include <cage-core/stdHash.h>
 
 namespace cage
 {

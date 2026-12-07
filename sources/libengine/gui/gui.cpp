@@ -7,19 +7,11 @@
 #include <cage-core/entitiesVisitor.h>
 #include <cage-core/macros.h>
 #include <cage-core/memoryAllocators.h>
+#include <cage-core/stdHash.h>
 
 #define GCHL_GUI_COMMON_COMPONENTS Parent, Image, ImageFormat, Text, TextFormat, TextSelection, WidgetState, SelectedItem, LayoutScrollbars, LayoutAlignment, ExplicitSize, Event, Update, Tooltip, TooltipMarker
 #define GCHL_GUI_WIDGET_COMPONENTS Spacer, Label, Header, Separator, Button, Input, TextArea, CheckBox, RadioBox, ComboBox, ProgressBar, SliderBar, ColorPicker, SolidColor, Frame, Panel, Spoiler, CustomElement
 #define GCHL_GUI_LAYOUT_COMPONENTS LayoutLine, LayoutSplit, LayoutTable
-
-namespace std
-{
-	template<>
-	struct hash<cage::EntityId>
-	{
-		auto operator()(const cage::EntityId &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
 
 namespace cage
 {

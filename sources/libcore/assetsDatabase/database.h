@@ -7,16 +7,8 @@
 
 #include <cage-core/assetsDatabase.h>
 #include <cage-core/files.h>
+#include <cage-core/stdHash.h>
 #include <cage-core/string.h> // StringComparatorFast
-
-namespace std
-{
-	template<>
-	struct hash<cage::AssetId>
-	{
-		auto operator()(const cage::AssetId &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
 
 namespace cage
 {

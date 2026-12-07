@@ -1,5 +1,6 @@
 File Formats
 ============
+
 Describes format of text files used with Cage.
 
 .. toctree::

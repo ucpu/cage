@@ -4,16 +4,8 @@
 #include <unordered_dense.h>
 
 #include <cage-core/concurrent.h>
+#include <cage-core/stdHash.h>
 #include <cage-core/typeIndex.h>
-
-namespace std
-{
-	template<>
-	struct hash<cage::TypeHash>
-	{
-		auto operator()(const cage::TypeHash &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
 
 namespace cage
 {

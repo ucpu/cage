@@ -23,6 +23,11 @@ namespace cage
 				// nothing
 			}
 
+			void generateEventReceivers() override
+			{
+				// do nothing
+			}
+
 			void playHoverSound() override
 			{
 				// nothing

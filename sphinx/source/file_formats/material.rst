@@ -1,12 +1,13 @@
 Material
 ========
+
 Typically uses .cpm extension (Cage Pbr Material).
 
 
 Example ``amber.cpm``
 ---------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	[textures]
 	albedo = amber_albedo.png
@@ -20,7 +21,7 @@ Example ``amber.cpm``
 Example ``everything.cpm``
 --------------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	[base]
 	albedo = 0, 0, 0

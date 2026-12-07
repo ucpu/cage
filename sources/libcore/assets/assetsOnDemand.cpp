@@ -5,15 +5,7 @@
 #include <cage-core/assetsManager.h>
 #include <cage-core/assetsOnDemand.h>
 #include <cage-core/concurrent.h>
-
-namespace std
-{
-	template<>
-	struct hash<cage::AssetId>
-	{
-		auto operator()(const cage::AssetId &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
+#include <cage-core/stdHash.h>
 
 namespace cage
 {

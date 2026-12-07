@@ -75,6 +75,16 @@ namespace cage
 		}
 #endif
 
+		String convert(const std::u8string &s)
+		{
+			return String(PointerRange<const char>((const char *)s.data(), s.length()));
+		}
+
+		String convert(const std::filesystem::path &s)
+		{
+			return convert(s.u8string());
+		}
+
 		void realCreateDirectories(const String &path)
 		{
 			String pth = path + "/";
@@ -738,7 +748,7 @@ namespace cage
 #ifdef CAGE_SYSTEM_WINDOWS
 			wchar_t buffer[String::MaxLength + 1];
 			uint32 len = GetCurrentDirectoryW(String::MaxLength, buffer);
-			if (len <= 0)
+			if (len == 0 || len >= String::MaxLength)
 				CAGE_THROW_ERROR(SystemError, "GetCurrentDirectory", GetLastError());
 			return pathSimplify(narrow({ buffer, buffer + len }));
 #else
@@ -754,7 +764,7 @@ namespace cage
 #ifdef CAGE_SYSTEM_WINDOWS
 			wchar_t buffer[String::MaxLength];
 			uint32 len = GetModuleFileNameW(nullptr, (wchar_t *)&buffer, String::MaxLength);
-			if (len == 0)
+			if (len == 0 || len >= String::MaxLength)
 				CAGE_THROW_ERROR(SystemError, "GetModuleFileName", GetLastError());
 			return pathSimplify(narrow({ buffer, buffer + len }));
 #elif defined(CAGE_SYSTEM_LINUX)
@@ -847,44 +857,39 @@ namespace cage
 
 		String pathUsersWritableDir()
 		{
-			static const String pth = []()
+			static const String pth = []() -> String
 			{
-				namespace fs = std::filesystem;
-				fs::path basePath;
 #ifdef CAGE_SYSTEM_WINDOWS
 				// %LOCALAPPDATA%
 				PWSTR pathTmp = nullptr;
-				if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &pathTmp)))
-				{
-					basePath = pathTmp;
-					CoTaskMemFree(pathTmp);
-				}
-				else
-					basePath = std::getenv("LOCALAPPDATA");
+				const HRESULT hr = SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &pathTmp);
+				if (FAILED(hr))
+					CAGE_THROW_ERROR(SystemError, "SHGetKnownFolderPath", static_cast<uint32>(hr));
+				const std::filesystem::path basePath(pathTmp);
+				CoTaskMemFree(pathTmp);
+				return pathSimplify(convert(basePath));
 #elif defined(CAGE_SYSTEM_MAC)
 				// ~/Library/Application Support
 				const char *home = std::getenv("HOME");
-				basePath = fs::path(home ? home : "") / "Library" / "Application Support";
+				return pathSimplify(Stringizer() + (home ? home : "") + "/Library/Application Support");
 #else
 				// $XDG_DATA_HOME or ~/.local/share
 				const char *xdg = std::getenv("XDG_DATA_HOME");
 				if (xdg && *xdg)
-					basePath = xdg;
+					return pathSimplify(xdg);
 				else
 				{
 					const char *home = std::getenv("HOME");
-					basePath = fs::path(home ? home : "") / ".local" / "share";
+					return pathSimplify(Stringizer() + (home ? home : "") + "/.local/share");
 				}
 #endif
-				return pathSimplify(String(basePath.string()));
 			}();
-
 			return pth;
 		}
 
 		String pathTempDir()
 		{
-			static const String pth = pathSimplify(String(std::filesystem::temp_directory_path().string()));
+			static const String pth = pathSimplify(convert(std::filesystem::temp_directory_path()));
 			return pth;
 		}
 	}

@@ -9,7 +9,7 @@ namespace cage
 	{
 		consteval GuiTextFormatComponent textFormatComponentInit()
 		{
-			GuiTextFormatComponent text{ .font = 0 };
+			GuiTextFormatComponent text{ .font = AssetId(0) };
 			text.color = Vec3(1);
 			text.font = {};
 			text.size = 13;

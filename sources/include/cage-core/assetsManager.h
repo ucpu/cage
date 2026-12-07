@@ -69,6 +69,7 @@ namespace cage
 		}
 
 		AssetStateEnum state(AssetId assetId) const;
+		AssetLabel label(AssetId assetId) const;
 
 		// end thread-safe methods
 

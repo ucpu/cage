@@ -28,15 +28,6 @@
 #include <cage-core/string.h>
 #include <cage-core/tasks.h>
 
-namespace std
-{
-	template<>
-	struct hash<cage::AssetId>
-	{
-		auto operator()(const cage::AssetId &id) const noexcept { return hash<decltype(id.value)>()(id.value); }
-	};
-}
-
 namespace cage
 {
 	namespace detail
@@ -660,6 +651,21 @@ namespace cage
 		if (a->failed)
 			return AssetStateEnum::Error;
 		return AssetStateEnum::Ready;
+	}
+
+	AssetLabel AssetsManager::label(AssetId assetId) const
+	{
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
+		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
+		const auto &publicIndex = impl->publicIndex;
+		ScopeLock lock(impl->publicMutex, ReadLockTag());
+		auto it = publicIndex.find(assetId);
+		if (it == publicIndex.end())
+			return "";
+		const auto &a = it->second;
+		if (a->failed)
+			return "";
+		return it->second->textId;
 	}
 
 	void AssetsManager::listen(const String &address, uint16 port, Time listenerPeriod)

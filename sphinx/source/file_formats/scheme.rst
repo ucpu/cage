@@ -1,10 +1,12 @@
 Scheme
 ======
+
 Defines properties that can be configured for asset processor for a specific type of asset.
 
 
 Scheme section
 --------------
+
 Mandatory section that defines how to convert assets of this type.
 
 - ``processor`` is program name with parameters to invoke for the conversion.
@@ -13,6 +15,7 @@ Mandatory section that defines how to convert assets of this type.
 
 Properties
 ----------
+
 All other sections describe a property that will be provided to the converter.
 
 - ``display`` is name of the property to be displayed in graphical programs
@@ -26,7 +29,7 @@ All other sections describe a property that will be provided to the converter.
 Example ``sound.scheme``
 ------------------------
 
-.. code-block:: ini
+.. code-block:: cageini
 
 	[scheme]
 	processor = cage-asset-processor sound
