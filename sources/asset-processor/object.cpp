@@ -56,16 +56,8 @@ void processObject()
 	}
 	std::sort(lods.begin(), lods.end(), [](const Lod &a, const Lod &b) { return a.threshold > b.threshold; });
 
-<<<<<<< HEAD
-	std::set<AssetId> deps;
-
-||||||| c36da643
-	std::set<uint32> deps;
-
-=======
 	// preload
-	std::set<uint32> deps;
->>>>>>> master
+	std::set<AssetId> deps;
 	uint32 preload = ini->getUint32("lods", "preload");
 	for (const Lod &ls : lods)
 	{
