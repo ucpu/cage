@@ -19,12 +19,12 @@ namespace cage
 	class CAGE_CORE_API AssetsManager : private Immovable
 	{
 	public:
-		template<uint32 Scheme, class T>
+		template<SchemeIndex Scheme, class T>
 		void defineScheme(const AssetsScheme &value)
 		{
 			defineScheme_(detail::typeHash<T>(), Scheme, value, false);
 		}
-		template<uint32 Scheme, class T>
+		template<SchemeIndex Scheme, class T>
 		void defineSchemeOverride(const AssetsScheme &value)
 		{
 			defineScheme_(detail::typeHash<T>(), Scheme, value, true);
@@ -32,30 +32,30 @@ namespace cage
 
 		// begin thread-safe methods
 
-		void load(uint32 assetId);
-		void unload(uint32 assetId);
-		void reload(uint32 assetId);
+		void load(AssetId assetId);
+		void unload(AssetId assetId);
+		void reload(AssetId assetId);
 		void reloadAll();
 
-		uint32 generateUniqueId();
+		AssetId generateUniqueId();
 
-		template<uint32 Scheme, class T>
-		void loadValue(uint32 assetId, Holder<T> &&value, const String &textId = "")
+		template<SchemeIndex Scheme, class T>
+		void loadValue(AssetId assetId, Holder<T> &&value, const String &textId = "")
 		{
 			CAGE_ASSERT(detail::typeHash<T>() == schemeTypeHash_(Scheme))
 			load_(Scheme, assetId, textId, std::move(value).template cast<void>());
 		}
 
-		template<uint32 Scheme, class T>
-		void loadCustom(uint32 assetId, const AssetsScheme &customScheme, Holder<void> &&customData, const String &textId = "")
+		template<SchemeIndex Scheme, class T>
+		void loadCustom(AssetId assetId, const AssetsScheme &customScheme, Holder<void> &&customData, const String &textId = "")
 		{
 			CAGE_ASSERT(detail::typeHash<T>() == schemeTypeHash_(Scheme))
 			load_(Scheme, assetId, textId, customScheme, std::move(customData));
 		}
 
 		// returns null if the asset is not yet loaded, failed to load, or has different scheme
-		template<uint32 Scheme, class T>
-		Holder<T> get(uint32 assetId) const
+		template<SchemeIndex Scheme, class T>
+		Holder<T> get(AssetId assetId) const
 		{
 			CAGE_ASSERT(detail::typeHash<T>() == schemeTypeHash_(Scheme))
 			return get1_(Scheme, assetId).template cast<T>();
@@ -63,32 +63,32 @@ namespace cage
 
 		// returns null if the asset is not yet loaded, failed to load, or has different type
 		template<class T>
-		Holder<T> get(uint32 assetId) const
+		Holder<T> get(AssetId assetId) const
 		{
 			return get2_(detail::typeHash<T>(), assetId).template cast<T>();
 		}
 
-		AssetStateEnum state(uint32 assetId) const;
-		AssetLabel label(uint32 assetId) const;
+		AssetStateEnum state(AssetId assetId) const;
+		AssetLabel label(AssetId assetId) const;
 
 		// end thread-safe methods
 
-		void listen(const String &address = "localhost", uint16 port = 65042, uint64 listenerPeriod = 100'000);
+		void listen(const String &address = "localhost", uint16 port = 65042, Time listenerPeriod = Time(100'000));
 		bool processCustomThread(uint32 threadIndex);
 		void unloadCustomThread(uint32 threadIndex);
 		void waitTillEmpty();
 		bool processing() const;
 		bool empty() const;
 
-		EventDispatcher<bool(uint32 requestId, String &foundName, Holder<File> &foundFile)> findAsset; // this event is called from loading threads
+		EventDispatcher<bool(AssetId requestId, String &foundName, Holder<File> &foundFile)> findAsset; // this event is called from loading threads
 
 	private:
-		void defineScheme_(uint32 typeHash, uint32 scheme, const AssetsScheme &value, bool allowOverride);
-		void load_(uint32 scheme, uint32 assetId, const String &textId, Holder<void> &&value);
-		void load_(uint32 scheme, uint32 assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData);
-		Holder<void> get1_(uint32 scheme, uint32 assetId) const;
-		Holder<void> get2_(uint32 typeHash, uint32 assetId) const;
-		uint32 schemeTypeHash_(uint32 scheme) const;
+		void defineScheme_(TypeHash typeHash, SchemeIndex scheme, const AssetsScheme &value, bool allowOverride);
+		void load_(SchemeIndex scheme, AssetId assetId, const String &textId, Holder<void> &&value);
+		void load_(SchemeIndex scheme, AssetId assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData);
+		Holder<void> get1_(SchemeIndex scheme, AssetId assetId) const;
+		Holder<void> get2_(TypeHash typeHash, AssetId assetId) const;
+		TypeHash schemeTypeHash_(SchemeIndex scheme) const;
 		friend class AssetsOnDemand;
 	};
 

@@ -41,8 +41,8 @@ namespace cage
 				inputDirectory = property("inputDirectory");
 				inputName = property("inputName");
 				outputDirectory = property("outputDirectory");
-				outputName = toUint32(property("outputName"));
-				schemeIndex = toUint32(property("schemeIndex"));
+				outputName = AssetId(toUint32(property("outputName")));
+				schemeIndex = SchemeIndex(toUint32(property("schemeIndex")));
 
 				derivedProperties();
 			}
@@ -193,7 +193,7 @@ namespace cage
 
 	AssetHeader AssetProcessor::initializeAssetHeader() const
 	{
-		return AssetHeader(inputName, numeric_cast<uint16>(schemeIndex));
+		return AssetHeader(inputName, schemeIndex);
 	}
 
 	Holder<AssetProcessor> newAssetProcessor()

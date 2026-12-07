@@ -10,7 +10,7 @@ namespace cage
 
 	struct CAGE_ENGINE_API SoundEventConfig
 	{
-		uint64 maxDelay = 2'000'000;
+		Time maxDelay = Time(2'000'000);
 		sint32 priority = 0;
 		Real gain = 1;
 	};
@@ -23,13 +23,13 @@ namespace cage
 		Real gain = 1; // linear amplitude multiplier
 
 		void play(Holder<Sound> sound, const SoundEventConfig &cfg = {});
-		void play(uint32 soundId, const SoundEventConfig &cfg = {});
-		void preload(uint32 soundId);
+		void play(AssetId soundId, const SoundEventConfig &cfg = {});
+		void preload(AssetId soundId);
 		void stop();
 
 		bool playing() const;
-		uint64 elapsedTime() const;
-		uint64 remainingTime() const;
+		Time elapsedTime() const;
+		Time remainingTime() const;
 
 		// called in sound thread
 		void process(const SoundCallbackData &data);

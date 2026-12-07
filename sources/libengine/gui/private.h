@@ -114,8 +114,8 @@ namespace cage
 		void makeFocused(uint32 part = 1);
 		RenderableElement emitElement(GuiElementTypeEnum element, ElementModeEnum mode, Vec2 pos, Vec2 size);
 
-		void play(uint32 soundName);
-		void playExclusive(uint32 soundName); // only plays when nothing else is currently playing
+		void play(AssetId soundName);
+		void playExclusive(AssetId soundName); // only plays when nothing else is currently playing
 
 		virtual void findFinalPosition(const FinalPosition &update) override;
 		virtual void generateEventReceivers() override;
@@ -176,7 +176,7 @@ namespace cage
 
 	private:
 		Holder<PointerRange<uint32>> txt;
-		uint32 fontId = 0;
+		AssetId fontId = {};
 		bool dirty = true;
 		void updateFont();
 		void updateLayout(); // update cached layout if needed
@@ -339,10 +339,10 @@ namespace cage
 		Vec2 outputSize; // (points)
 		Vec2 outputMouse; // (points)
 		Real zoom = 1, retina = 1, pointsScale = 1; // how many pixels per point (1D)
-		uint32 focusName = 0; // focused entity name
+		EntityId focusName = {}; // focused entity name
 		uint32 focusParts = 0; // bitmask of focused parts of the single widget (bits 30 and 31 are reserved for scrollbars)
 		WidgetItem *hover = nullptr;
-		uint32 hoverName = 0;
+		EntityId hoverName = {};
 		Holder<HierarchyItem> root;
 
 		bool mouseMove(input::MouseMove);
@@ -364,7 +364,7 @@ namespace cage
 		bool ttEnabled = false;
 		Vec2 ttLastMousePos; // points
 		Real ttMouseTraveledDistance; // points
-		uint64 ttTimestampMouseMove = 0; // last time when mouse moved too much
+		Time ttTimestampMouseMove = {}; // last time when mouse moved too much
 		bool ttHasMovedSinceLast = false;
 		sint32 ttNextOrder = 0;
 		std::vector<TooltipData> ttData;

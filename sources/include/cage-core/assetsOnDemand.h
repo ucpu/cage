@@ -13,8 +13,8 @@ namespace cage
 		// begin thread-safe methods
 
 		// returns null if the asset is not yet loaded, failed to load, or has different scheme
-		template<uint32 Scheme, class T>
-		Holder<T> get(uint32 assetId, bool autoLoad = true)
+		template<SchemeIndex Scheme, class T>
+		Holder<T> get(AssetId assetId, bool autoLoad = true)
 		{
 			CAGE_ASSERT(detail::typeHash<T>() == schemeTypeHash_(Scheme))
 			return get1_(Scheme, assetId, autoLoad).template cast<T>();
@@ -22,13 +22,13 @@ namespace cage
 
 		// returns null if the asset is not yet loaded, failed to load, or has different type
 		template<class T>
-		Holder<T> get(uint32 assetId, bool autoLoad = true)
+		Holder<T> get(AssetId assetId, bool autoLoad = true)
 		{
 			return get2_(detail::typeHash<T>(), assetId, autoLoad).template cast<T>();
 		}
 
-		void preload(uint32 assetId);
-		void preload(PointerRange<const uint32> assetsIds);
+		void preload(AssetId assetId);
+		void preload(PointerRange<const AssetId> assetsIds);
 
 		void process();
 		void clear();
@@ -38,9 +38,9 @@ namespace cage
 		// end thread-safe methods
 
 	private:
-		Holder<void> get1_(uint32 scheme, uint32 assetId, bool autoLoad);
-		Holder<void> get2_(uint32 typeHash, uint32 assetId, bool autoLoad);
-		uint32 schemeTypeHash_(uint32 scheme) const;
+		Holder<void> get1_(SchemeIndex scheme, AssetId assetId, bool autoLoad);
+		Holder<void> get2_(TypeHash typeHash, AssetId assetId, bool autoLoad);
+		TypeHash schemeTypeHash_(SchemeIndex scheme) const;
 	};
 
 	CAGE_CORE_API Holder<AssetsOnDemand> newAssetsOnDemand(AssetsManager *assets);

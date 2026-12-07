@@ -37,8 +37,8 @@ namespace cage
 		uint32 channelsCount() const;
 
 		SkeletalAnimationMaskLabel maskName;
-		uint64 duration = 0;
-		uint32 skeletonName = 0;
+		Time duration = {};
+		AssetId skeletonId = {};
 		SkeletalAnimationBlendingModeFlags blendingMode = SkeletalAnimationBlendingModeFlags::Loop;
 	};
 
