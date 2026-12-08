@@ -93,6 +93,7 @@ namespace cage
 		T value = {};
 
 		constexpr explicit operator T() const { return value; }
+		constexpr explicit operator bool() const { return !!value; }
 		constexpr auto operator<=>(const TaggedInteger &) const = default;
 		constexpr TaggedInteger operator+(const TaggedInteger &rhs) const requires(Arithmetics) { return { value + rhs.value }; }
 		constexpr TaggedInteger operator-(const TaggedInteger &rhs) const requires(Arithmetics) { return { value - rhs.value }; }
@@ -295,21 +296,38 @@ namespace cage
 		struct MaxValue
 		{
 			template<class T>
+			requires(std::numeric_limits<T>::is_specialized || std::is_enum_v<T>)
 			CAGE_FORCE_INLINE consteval operator T() const
 			{
 				return std::numeric_limits<T>::max();
 			}
-
 			template<class T>
+			requires(std::numeric_limits<T>::is_specialized || std::is_enum_v<T>)
 			CAGE_FORCE_INLINE constexpr auto operator<=>(T rhs) const
 			{
 				return std::numeric_limits<T>::max() <=> rhs;
 			}
-
 			template<class T>
+			requires(std::numeric_limits<T>::is_specialized || std::is_enum_v<T>)
 			CAGE_FORCE_INLINE constexpr bool operator==(T rhs) const
 			{
 				return std::numeric_limits<T>::max() == rhs;
+			}
+
+			template<class T, class Tag, bool Arithmetics>
+			CAGE_FORCE_INLINE consteval operator TaggedInteger<T, Tag, Arithmetics>() const
+			{
+				return TaggedInteger<T, Tag, Arithmetics>(std::numeric_limits<T>::max());
+			}
+			template<class T, class Tag, bool Arithmetics>
+			CAGE_FORCE_INLINE constexpr auto operator<=>(TaggedInteger<T, Tag, Arithmetics> rhs) const
+			{
+				return std::numeric_limits<T>::max() <=> rhs.value;
+			}
+			template<class T, class Tag, bool Arithmetics>
+			CAGE_FORCE_INLINE constexpr bool operator==(TaggedInteger<T, Tag, Arithmetics> rhs) const
+			{
+				return std::numeric_limits<T>::max() == rhs.value;
 			}
 		};
 	}

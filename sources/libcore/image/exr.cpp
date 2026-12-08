@@ -23,7 +23,7 @@ namespace cage
 			CAGE_THROW_ERROR(Exception, "failed to load header table from exr image");
 		struct FreeHeader
 		{
-			EXRHeader *exr_header = m;
+			EXRHeader *exr_header = nullptr;
 			FreeHeader(EXRHeader *exr_header) : exr_header(exr_header) {}
 			~FreeHeader() { FreeEXRHeader(exr_header); }
 		} freeHeader(&exr_header);
@@ -49,7 +49,7 @@ namespace cage
 			CAGE_THROW_ERROR(Exception, "failed to load exr image");
 		struct FreeImage
 		{
-			EXRImage *exr_image = m;
+			EXRImage *exr_image = nullptr;
 			FreeImage(EXRImage *exr_image) : exr_image(exr_image) {}
 			~FreeImage() { FreeEXRImage(exr_image); }
 		} freeImage(&exr_image);
@@ -155,7 +155,7 @@ namespace cage
 			CAGE_THROW_ERROR(Exception, "failed to save exr image");
 		struct FreeMem
 		{
-			unsigned char *mem = m;
+			unsigned char *mem = nullptr;
 			FreeMem(unsigned char *mem) : mem(mem) {}
 			~FreeMem() { free(mem); }
 		} freeMem(mem);
