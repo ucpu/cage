@@ -21,6 +21,7 @@ void testEnumerate();
 void testEvents();
 void testMath();
 void testMathGlm();
+void testAlgorithms();
 void testGeometry();
 void testMemoryArena();
 void testMemoryBuffers();
@@ -105,6 +106,7 @@ int main()
 	testEvents();
 	testMath();
 	testMathGlm();
+	testAlgorithms();
 	testGeometry();
 	testMemoryArena();
 	testMemoryBuffers();

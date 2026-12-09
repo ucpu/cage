@@ -297,7 +297,7 @@ namespace cage
 		{
 			template<class T>
 			requires(std::numeric_limits<T>::is_specialized || std::is_enum_v<T>)
-			CAGE_FORCE_INLINE consteval operator T() const
+			CAGE_FORCE_INLINE constexpr operator T() const
 			{
 				return std::numeric_limits<T>::max();
 			}
@@ -315,7 +315,7 @@ namespace cage
 			}
 
 			template<class T, class Tag, bool Arithmetics>
-			CAGE_FORCE_INLINE consteval operator TaggedInteger<T, Tag, Arithmetics>() const
+			CAGE_FORCE_INLINE constexpr operator TaggedInteger<T, Tag, Arithmetics>() const
 			{
 				return TaggedInteger<T, Tag, Arithmetics>(std::numeric_limits<T>::max());
 			}
