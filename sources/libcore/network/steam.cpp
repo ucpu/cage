@@ -611,7 +611,7 @@ namespace cage
 			~SteamConnectionImpl()
 			{
 				CAGE_ASSERT(sockets);
-				sockets->CloseConnection(sock, 0, nullptr, false);
+				sockets->CloseConnection(sock, 0, nullptr, true);
 			}
 
 			Holder<PointerRange<char>> read(uint32 &channel, bool &reliable)
@@ -676,8 +676,7 @@ namespace cage
 				{
 					if (reliable)
 						disconnected = true;
-					if (msg)
-						msg->Release();
+					// do not Release the message, the method SendMessages has taken ownership of it
 					throw;
 				}
 			}
@@ -702,6 +701,9 @@ namespace cage
 				s.estimatedBandwidth = r.m_nSendRateBytesPerSecond;
 				s.ping = (uint64)r.m_nPing * 1000;
 				s.quality = r.m_flConnectionQualityLocal < r.m_flConnectionQualityRemote ? r.m_flConnectionQualityLocal : r.m_flConnectionQualityRemote;
+				if (!valid(s.quality))
+					s.quality = 0;
+				s.quality = saturate(s.quality);
 				return s;
 			}
 		};
@@ -769,45 +771,53 @@ namespace cage
 
 		void statusChangedCallback(SteamNetConnectionStatusChangedCallback_t *info)
 		{
-			CAGE_LOG_DEBUG(SeverityEnum::Info, "steamsocks", Stringizer() + "connection " + info->m_info.m_szConnectionDescription + " transitions from: " + connectionStateToString(info->m_eOldState) + ", to: " + connectionStateToString(info->m_info.m_eState));
-			if (info->m_info.m_hListenSocket && info->m_eOldState == k_ESteamNetworkingConnectionState_None)
+			try
 			{
-				CAGE_ASSERT(info->m_info.m_eState == k_ESteamNetworkingConnectionState_Connecting);
-				if (SteamServerImpl *impl = getServer(info->m_info.m_nUserData))
+				CAGE_LOG_DEBUG(SeverityEnum::Info, "steamsocks", Stringizer() + "connection " + info->m_info.m_szConnectionDescription + " transitions from: " + connectionStateToString(info->m_eOldState) + ", to: " + connectionStateToString(info->m_info.m_eState));
+				if (info->m_info.m_hListenSocket && info->m_eOldState == k_ESteamNetworkingConnectionState_None)
 				{
-					try
+					CAGE_ASSERT(info->m_info.m_eState == k_ESteamNetworkingConnectionState_Connecting);
+					if (SteamServerImpl *impl = getServer(info->m_info.m_nUserData))
 					{
-						impl->waiting.push(systemMemory().createImpl<SteamConnection, SteamConnectionImpl>(info->m_hConn));
+						try
+						{
+							impl->waiting.push(systemMemory().createImpl<SteamConnection, SteamConnectionImpl>(info->m_hConn));
+						}
+						catch (...) // either accepting the connection may fail, or the queue may have been terminated, and both is ignored
+						{
+							// nothing
+						}
 					}
-					catch (...) // either accepting the connection may fail, or the queue may have been terminated, and both is ignored
+					else
 					{
-						// nothing
+						CAGE_LOG(SeverityEnum::Warning, "steamsocks", "ignoring prematurely attempted connection");
+						sockets->CloseConnection(info->m_hConn, 0, nullptr, false);
 					}
 				}
-				else
+				switch (info->m_info.m_eState)
 				{
-					CAGE_LOG(SeverityEnum::Warning, "steamsocks", "ignoring prematurely attempted connection");
-					sockets->CloseConnection(info->m_hConn, 0, nullptr, false);
+					case k_ESteamNetworkingConnectionState_Connected:
+					{
+						if (SteamConnectionImpl *impl = getConnection(info->m_info.m_nUserData))
+							impl->connected = true;
+						break;
+					}
+					case k_ESteamNetworkingConnectionState_ClosedByPeer:
+					case k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
+					{
+						CAGE_LOG_DEBUG(SeverityEnum::Info, "steamsocks", Stringizer() + "connection " + info->m_info.m_szConnectionDescription + " terminates with code: " + info->m_info.m_eEndReason + ", explanation: " + info->m_info.m_szEndDebug);
+						if (SteamConnectionImpl *impl = getConnection(info->m_info.m_nUserData))
+							impl->disconnected = true;
+						break;
+					}
+					default:
+						break;
 				}
 			}
-			switch (info->m_info.m_eState)
+			catch (...)
 			{
-				case k_ESteamNetworkingConnectionState_Connected:
-				{
-					if (SteamConnectionImpl *impl = getConnection(info->m_info.m_nUserData))
-						impl->connected = true;
-					break;
-				}
-				case k_ESteamNetworkingConnectionState_ClosedByPeer:
-				case k_ESteamNetworkingConnectionState_ProblemDetectedLocally:
-				{
-					CAGE_LOG_DEBUG(SeverityEnum::Info, "steamsocks", Stringizer() + "connection " + info->m_info.m_szConnectionDescription + " terminates with code: " + info->m_info.m_eEndReason + ", explanation: " + info->m_info.m_szEndDebug);
-					if (SteamConnectionImpl *impl = getConnection(info->m_info.m_nUserData))
-						impl->disconnected = true;
-					break;
-				}
-				default:
-					break;
+				CAGE_LOG(SeverityEnum::Warning, "steamsocks", "unhandled exception in sockets callback");
+				detail::logCurrentCaughtException();
 			}
 		}
 	}
