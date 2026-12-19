@@ -23,7 +23,7 @@ namespace cage
 			Holder<Sound> sound;
 			sint64 startTime = m;
 			sint64 endTime = m;
-			uint32 name = 0;
+			AssetId soundId = {};
 			Real effectiveGain = 0;
 
 			Event(SoundsQueueImpl *impl);
@@ -81,7 +81,7 @@ namespace cage
 					}
 					for (Event &it : em.data)
 					{
-						it.endTime = currentTime + it.maxDelay;
+						it.endTime = currentTime + it.maxDelay.value;
 						active.push_back(std::move(it));
 					}
 					em.data.clear();
@@ -96,11 +96,11 @@ namespace cage
 						if (a.startTime == m)
 						{
 							if (!a.sound)
-								a.sound = onDemand->get<AssetSchemeIndexSound, Sound>(a.name);
+								a.sound = onDemand->get<AssetSchemeIndexSound, Sound>(a.soundId);
 							if (a.sound)
 							{
 								a.startTime = currentTime;
-								a.endTime = a.startTime + a.sound->duration();
+								a.endTime = a.startTime + a.sound->duration().value;
 							}
 						}
 						if (a.startTime != m)
@@ -221,7 +221,7 @@ namespace cage
 		}
 	}
 
-	void SoundsQueue::play(uint32 soundId, const SoundEventConfig &cfg)
+	void SoundsQueue::play(AssetId soundId, const SoundEventConfig &cfg)
 	{
 		CAGE_ASSERT(cfg.gain.valid() && cfg.gain >= 0);
 		SoundsQueueImpl *impl = (SoundsQueueImpl *)this;
@@ -229,13 +229,13 @@ namespace cage
 		if (auto lock = impl->swapController->write())
 		{
 			Event e(impl);
-			e.name = soundId;
+			e.soundId = soundId;
 			(SoundEventConfig &)e = cfg;
 			impl->emits[lock.index()].data.push_back(std::move(e));
 		}
 	}
 
-	void SoundsQueue::preload(uint32 soundId)
+	void SoundsQueue::preload(AssetId soundId)
 	{
 		SoundsQueueImpl *impl = (SoundsQueueImpl *)this;
 		impl->onDemand->preload(soundId);
@@ -258,16 +258,16 @@ namespace cage
 		return impl->counter.load(std::memory_order_relaxed) > 0;
 	}
 
-	uint64 SoundsQueue::elapsedTime() const
+	Time SoundsQueue::elapsedTime() const
 	{
 		const SoundsQueueImpl *impl = (const SoundsQueueImpl *)this;
-		return impl->elapsed.load(std::memory_order_relaxed);
+		return Time(impl->elapsed.load(std::memory_order_relaxed));
 	}
 
-	uint64 SoundsQueue::remainingTime() const
+	Time SoundsQueue::remainingTime() const
 	{
 		const SoundsQueueImpl *impl = (const SoundsQueueImpl *)this;
-		return impl->remaining.load(std::memory_order_relaxed);
+		return Time(impl->remaining.load(std::memory_order_relaxed));
 	}
 
 	void SoundsQueue::process(const SoundCallbackData &data)

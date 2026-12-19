@@ -23,7 +23,6 @@ namespace cage
 		explicit constexpr Real(Degs other);
 
 		auto operator<=>(const Real &) const = default;
-		bool operator==(const Real &) const = default;
 
 		static Real parse(const String &str);
 		CAGE_FORCE_INLINE constexpr Real &operator[](uint32 idx)
@@ -71,7 +70,6 @@ namespace cage
 		constexpr Rads(Degs other);
 
 		auto operator<=>(const Rads &) const = default;
-		bool operator==(const Rads &) const = default;
 
 		static Rads parse(const String &str);
 		bool valid() const;
@@ -90,7 +88,6 @@ namespace cage
 		constexpr Degs(Rads other);
 
 		auto operator<=>(const Degs &) const = default;
-		bool operator==(const Degs &) const = default;
 
 		static Degs parse(const String &str);
 		bool valid() const;
@@ -1045,6 +1042,17 @@ namespace cage
 	GCHL_GENERATE(Rads);
 	GCHL_GENERATE(Degs);
 #undef GCHL_GENERATE
+
+	template<class T, class Tag, bool Arithmetics>
+	CAGE_FORCE_INLINE constexpr TaggedInteger<T, Tag, Arithmetics> min(const TaggedInteger<T, Tag, Arithmetics> &a, const TaggedInteger<T, Tag, Arithmetics> &b)
+	{
+		return { min(a.value, b.value) };
+	}
+	template<class T, class Tag, bool Arithmetics>
+	CAGE_FORCE_INLINE constexpr TaggedInteger<T, Tag, Arithmetics> max(const TaggedInteger<T, Tag, Arithmetics> &a, const TaggedInteger<T, Tag, Arithmetics> &b)
+	{
+		return { max(a.value, b.value) };
+	}
 
 #define GCHL_GENERATE(TYPE) \
 	CAGE_FORCE_INLINE constexpr TYPE saturate(TYPE v) \

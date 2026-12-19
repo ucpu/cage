@@ -445,7 +445,7 @@ namespace cage
 			instance_->free(wasmPtr_);
 		}
 		size_ = capacity_ = 0;
-		wasmPtr_ = 0;
+		wasmPtr_ = {};
 		owned_ = false;
 	}
 
@@ -513,56 +513,56 @@ namespace cage
 		return impl->module.share().cast<WasmModule>();
 	}
 
-	void *WasmInstance::wasm2native(uint32 address, uint32 size)
+	void *WasmInstance::wasm2native(WasmPtr address, uint32 size)
 	{
 		if (!address)
 			return 0;
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
-		if (size && !wasm_runtime_validate_app_addr(impl->instance, address, size))
+		if (size && !wasm_runtime_validate_app_addr(impl->instance, address.value, size))
 			CAGE_THROW_ERROR(Exception, "invalid address range in wasm2native");
-		void *ret = wasm_runtime_addr_app_to_native(impl->instance, address);
+		void *ret = wasm_runtime_addr_app_to_native(impl->instance, address.value);
 		if (!ret)
 			CAGE_THROW_ERROR(Exception, "invalid address in wasm2native");
 		return ret;
 	}
 
-	uint32 WasmInstance::native2wasm(void *address, uint32 size)
+	WasmPtr WasmInstance::native2wasm(void *address, uint32 size)
 	{
 		if (!address)
-			return 0;
+			return {};
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
 		if (size && !wasm_runtime_validate_native_addr(impl->instance, address, size))
 			CAGE_THROW_ERROR(Exception, "invalid address range in native2wasm");
 		const uint32 ret = numeric_cast<uint32>(wasm_runtime_addr_native_to_app(impl->instance, address));
 		if (!ret)
 			CAGE_THROW_ERROR(Exception, "invalid address in native2wasm");
-		return ret;
+		return WasmPtr(ret);
 	}
 
-	uint32 WasmInstance::malloc(uint32 size)
+	WasmPtr WasmInstance::malloc(uint32 size)
 	{
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
 		uint32 r = wasm_runtime_module_malloc(impl->instance, size, nullptr);
 		if (r == 0)
 			CAGE_THROW_ERROR(Exception, "failed wasm memory allocation");
-		return r;
+		return WasmPtr(r);
 	}
 
-	void WasmInstance::free(uint32 wasmAddr)
+	void WasmInstance::free(WasmPtr wasmAddr)
 	{
-		if (wasmAddr == 0)
+		if (wasmAddr == WasmPtr())
 			return;
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
-		wasm_runtime_module_free(impl->instance, wasmAddr);
+		wasm_runtime_module_free(impl->instance, wasmAddr.value);
 	}
 
-	uint32 WasmInstance::strLen(uint32 wasmAddr)
+	uint32 WasmInstance::strLen(WasmPtr wasmAddr)
 	{
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
 		uint64 a = 0, b = 0;
-		if (!wasm_runtime_get_app_addr_range(impl->instance, wasmAddr, &a, &b))
+		if (!wasm_runtime_get_app_addr_range(impl->instance, wasmAddr.value, &a, &b))
 			CAGE_THROW_ERROR(Exception, "invalid address in wasm strLen");
-		const auto maxLen = b - wasmAddr;
+		const auto maxLen = b - wasmAddr.value;
 		const char *ptr = (const char *)wasm2native(wasmAddr);
 		for (uint32 i = 0; i < maxLen; i++)
 			if (ptr[i] == 0)
@@ -583,7 +583,7 @@ namespace cage
 		return b;
 	}
 
-	WasmBuffer WasmInstance::adapt(uint32 wasmAddr, uint32 size, bool owned)
+	WasmBuffer WasmInstance::adapt(WasmPtr wasmAddr, uint32 size, bool owned)
 	{
 		WasmInstanceImpl *impl = (WasmInstanceImpl *)this;
 		WasmBuffer b(impl);

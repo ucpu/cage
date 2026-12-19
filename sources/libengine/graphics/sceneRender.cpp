@@ -59,7 +59,7 @@ namespace cage
 
 	namespace detail
 	{
-		extern uint32 GuiTextFontDefault;
+		extern AssetId GuiTextFontDefault;
 	}
 
 	namespace
@@ -563,10 +563,10 @@ namespace cage
 			return anim;
 		}
 
-		CAGE_FORCE_INLINE Real animCoefficient(uint64 duration, uint64 currentTime, uint64 startTime, Real animationSpeed, Real animationOffset)
+		CAGE_FORCE_INLINE Real animCoefficient(Time duration, Time currentTime, Time startTime, Real animationSpeed, Real animationOffset)
 		{
-			duration = max(duration, uint64(1));
-			const double sample = ((double)((sint64)currentTime - (sint64)startTime) * (double)animationSpeed.value) / (double)duration + (double)animationOffset.value;
+			duration = max(duration, Time(1));
+			const double sample = ((double)((sint64)currentTime.value - (sint64)startTime.value) * (double)animationSpeed.value) / (double)duration.value + (double)animationOffset.value;
 			if (sample >= 0 && sample <= 1)
 				return sample; // already has sufficient precision and preservers looping or not
 			return (sample - std::floor(sample)) + sign(sample); // improve precision and ensure that the value stays outside looping range
@@ -584,7 +584,7 @@ namespace cage
 		CAGE_FORCE_INLINE std::optional<SkeletalAnimationComponent> skeletalOptional(SkeletalAnimationComponent src)
 		{
 			for (const auto &it : src.animations)
-				if (it.animation)
+				if (it.animationId != AssetId())
 					return src;
 			return {};
 		}
@@ -604,7 +604,7 @@ namespace cage
 			return newTexture(tex->nativeTexture(), view, {}, "shadowmap cascade view");
 		}
 
-		Holder<Texture> createShadowmap2D(uint32 entityId, uint32 resolution, uint32 cascades, GraphicsDevice *device)
+		Holder<Texture> createShadowmap2D(EntityId entityId, uint32 resolution, uint32 cascades, GraphicsDevice *device)
 		{
 			TransientTextureCreateConfig conf;
 			conf.name = "shadowmap target";
@@ -617,7 +617,7 @@ namespace cage
 			return newTexture(device, conf);
 		}
 
-		Holder<Texture> createShadowmapCube(uint32 entityId, uint32 resolution, GraphicsDevice *device)
+		Holder<Texture> createShadowmapCube(EntityId entityId, uint32 resolution, GraphicsDevice *device)
 		{
 			TransientTextureCreateConfig conf;
 			conf.name = "shadowmap target";
@@ -726,7 +726,7 @@ namespace cage
 				}
 			}
 
-			Holder<SkeletalAnimationPreparatorInstance> prepareSkeleton(void *object, const uint64 startTime, const SkeletalAnimationComponent &ps, const Model *mesh)
+			Holder<SkeletalAnimationPreparatorInstance> prepareSkeleton(void *object, const Time startTime, const SkeletalAnimationComponent &ps, const Model *mesh)
 			{
 				static_assert(std::extent_v<decltype(SkeletalAnimationPreparatorConfig::animations)> == std::extent_v<decltype(SkeletalAnimationComponent::animations)>);
 				static_assert(decltype(SkeletalAnimationLayer::maskName)::MaxLength == SkeletalAnimationMaskLabel::MaxLength);
@@ -737,20 +737,20 @@ namespace cage
 				{
 					const auto &input = ps.animations[i];
 					auto &output = cnf.animations[i];
-					if (!input.animation)
+					if (input.animationId == AssetId())
 						continue;
-					output.animation = shareAsset(config.shared.assets->get<AssetSchemeIndexSkeletalAnimation, SkeletalAnimation>(input.animation));
+					output.animation = shareAsset(config.shared.assets->get<AssetSchemeIndexSkeletalAnimation, SkeletalAnimation>(input.animationId));
 					if (!output.animation)
 						return {};
 					CAGE_ASSERT(output.animation->bonesCount() == mesh->bonesCount);
-					const uint64 time = input.startTime ? input.startTime : startTime;
+					const Time time = input.startTime > Time() ? input.startTime : startTime;
 					output.coefficient = animCoefficient(output.animation->duration, config.shared.currentTime, time, input.speed, input.offset);
 					output.weight = input.weight;
 					output.blendingMode = input.blendingMode;
 					if (!input.maskName.empty())
 					{
 						if (!skeleton)
-							skeleton = shareAsset(config.shared.assets->get<AssetSchemeIndexSkeletonRig, SkeletonRig>(output.animation->skeletonName));
+							skeleton = shareAsset(config.shared.assets->get<AssetSchemeIndexSkeletonRig, SkeletonRig>(output.animation->skeletonId));
 						CAGE_ASSERT(skeleton);
 						output.mask = skeleton->namedMask(input.maskName);
 					}
@@ -758,14 +758,14 @@ namespace cage
 
 				const auto &checkSkeletonIdsAreSame = [&]() -> bool
 				{
-					std::optional<uint32> id;
+					std::optional<AssetId> id;
 					for (const auto &ani : cnf.animations)
 					{
 						if (!ani.animation)
 							continue;
-						if (id && *id != ani.animation->skeletonName)
+						if (id && *id != ani.animation->skeletonId)
 							return false;
-						id = ani.animation->skeletonName;
+						id = ani.animation->skeletonId;
 					}
 					return true;
 				};
@@ -787,7 +787,7 @@ namespace cage
 
 				ModelComponent render = rd.e->value<ModelComponent>();
 				ColorComponent color = rd.e->getOrDefault<ColorComponent>();
-				const uint64 startTime = rd.e->getOrDefault<SpawnTimeComponent>().spawnTime;
+				const Time startTime = rd.e->getOrDefault<SpawnTimeComponent>().spawnTime;
 
 				if (parent)
 				{
@@ -797,8 +797,8 @@ namespace cage
 						color.intensity = parent->intensity;
 					if (!color.opacity.valid())
 						color.opacity = parent->opacity;
-					if (!ps && parent->skelAnimId)
-						ps = SkeletalAnimationComponent().add({ .animation = parent->skelAnimId });
+					if (!ps && parent->skelAnimId != AssetId())
+						ps = SkeletalAnimationComponent().add({ .animationId = parent->skelAnimId });
 				}
 
 				if (!rm.mesh->bonesCount)
@@ -812,7 +812,7 @@ namespace cage
 
 				const ShaderAnimationComponent anim = getAnimSpeed(rd.e);
 				rd.color = initializeColor(color);
-				rd.animation = Vec4((double)(sint64)(config.shared.currentTime - startTime) / (double)1'000'000, anim.speed, anim.offset, 0);
+				rd.animation = Vec4((double)(sint64)(config.shared.currentTime - startTime).value / (double)1'000'000, anim.speed, anim.offset, 0);
 				rd.renderLayer = render.renderLayer + rm.mesh->renderLayer;
 				rd.shadowCast = any(rm.mesh->renderFlags & MeshRenderFlags::ShadowCast);
 				rd.orderDependent = rd.blending = any(rm.mesh->renderFlags & (MeshRenderFlags::Transparent | MeshRenderFlags::Fade)) || rd.color[3] < 1;
@@ -835,9 +835,9 @@ namespace cage
 				rd.e = e;
 				rd.transform = modelTransform(e);
 				rd.color = initializeColor(e->getOrDefault<ColorComponent>());
-				const uint64 startTime = e->getOrDefault<SpawnTimeComponent>().spawnTime;
+				const Time startTime = e->getOrDefault<SpawnTimeComponent>().spawnTime;
 				const ShaderAnimationComponent anim = getAnimSpeed(e);
-				rd.animation = Vec4((double)(sint64)(config.shared.currentTime - startTime) / (double)1'000'000, anim.speed, anim.offset, 0);
+				rd.animation = Vec4((double)(sint64)(config.shared.currentTime - startTime).value / (double)1'000'000, anim.speed, anim.offset, 0);
 				rd.renderLayer = ic.renderLayer + ri.mesh->renderLayer;
 				rd.shadowCast = any(ri.mesh->renderFlags & MeshRenderFlags::ShadowCast);
 				rd.orderDependent = rd.blending = any(ri.mesh->renderFlags & (MeshRenderFlags::Transparent | MeshRenderFlags::Fade)) || rd.color[3] < 1;
@@ -848,9 +848,9 @@ namespace cage
 
 			void prepareText(Entity *e, TextComponent tc)
 			{
-				if (!tc.fontId)
+				if (tc.fontId == AssetId())
 					tc.fontId = detail::GuiTextFontDefault;
-				if (!tc.fontId)
+				if (tc.fontId == AssetId())
 					tc.fontId = HashString("cage/fonts/ubuntu/regular.ttf");
 				SceneText rt;
 				rt.font = shareAsset(config.shared.assets->get<AssetSchemeIndexFont, Font>(tc.fontId));
@@ -899,7 +899,7 @@ namespace cage
 				struct Data
 				{
 					Entity *e = nullptr;
-					uint32 id = 0;
+					AssetId id = {};
 				};
 				std::vector<Data> data;
 				data.reserve(config.shared.scene->component<ModelComponent>()->count());
@@ -907,7 +907,7 @@ namespace cage
 				entitiesVisitor(
 					[&](Entity *e, const ModelComponent &rc)
 					{
-						if (!rc.modelId || emptyMask(e))
+						if (rc.modelId == AssetId() || emptyMask(e))
 							return;
 						data.push_back({ e, rc.modelId });
 					},
@@ -926,7 +926,7 @@ namespace cage
 						if (obj->lodsCount() == 1)
 						{
 							prepareModelsRaw.clear();
-							for (uint32 id : obj->models(0))
+							for (AssetId id : obj->models(0))
 							{
 								if (Model *mesh = shareAsset(config.shared.onDemand->get<AssetSchemeIndexModel, Model>(id)))
 									prepareModelsRaw.push_back(std::move(mesh));
@@ -1007,7 +1007,7 @@ namespace cage
 				entitiesVisitor(
 					[&](Entity *e, const SpriteComponent &ic)
 					{
-						if (!ic.spriteId || emptyMask(e))
+						if (ic.spriteId == AssetId() || emptyMask(e))
 							return;
 						data.push_back({ ic, e });
 					},
@@ -1022,7 +1022,7 @@ namespace cage
 					Texture *tex = shareAsset(config.shared.assets->get<AssetSchemeIndexTexture, Texture>(data[0].ic.spriteId));
 					if (!tex)
 						return;
-					Model *mesh = data[0].ic.modelId ? shareAsset(config.shared.assets->get<AssetSchemeIndexModel, Model>(data[0].ic.modelId)) : modelSprite;
+					Model *mesh = data[0].ic.modelId != AssetId() ? shareAsset(config.shared.assets->get<AssetSchemeIndexModel, Model>(data[0].ic.modelId)) : modelSprite;
 					if (!mesh)
 						return;
 					for (const auto &it : data)
@@ -1177,7 +1177,7 @@ namespace cage
 
 				const auto material = newGraphicsBindings(scene.config.shared.device, scene.config.shared.assets, +rm.mesh);
 
-				Holder<MultiShader> multiShader = rm.mesh->shaderId ? scene.config.shared.assets->get<AssetSchemeIndexShader, MultiShader>(rm.mesh->shaderId) : Holder<MultiShader>(scene.shaderStandard, nullptr);
+				Holder<MultiShader> multiShader = rm.mesh->shaderId != AssetId() ? scene.config.shared.assets->get<AssetSchemeIndexShader, MultiShader>(rm.mesh->shaderId) : Holder<MultiShader>(scene.shaderStandard, nullptr);
 				Holder<Shader> shader = pickShaderVariant(+multiShader, rm.mesh, textureShaderVariant(material.second), renderMode, !!rm.skeletalAnimation);
 
 				UniOptions uniOptions;
@@ -1192,7 +1192,7 @@ namespace cage
 					}
 					const bool ssao = !rd->blending && any(rm.mesh->renderFlags & MeshRenderFlags::DepthWrite) && any(camera.effects.effects & ScreenSpaceEffectsFlags::AmbientOcclusion);
 					uniOptions.optsLights[2] = ssao ? 1 : 0;
-					uniOptions.optsLights[3] = !!rm.mesh->textureIds[2];
+					uniOptions.optsLights[3] = rm.mesh->textureIds[2] != AssetId();
 					uniOptions.optsSkeleton[0] = rm.mesh->bonesCount;
 				}
 
@@ -1293,7 +1293,7 @@ namespace cage
 				Model *mesh = rd->data.sprite().mesh;
 				Texture *texture = rd->data.sprite().texture;
 
-				Holder<MultiShader> multiShader = mesh->shaderId ? scene.config.shared.assets->get<MultiShader>(mesh->shaderId) : Holder<MultiShader>(scene.shaderSprite, nullptr);
+				Holder<MultiShader> multiShader = mesh->shaderId != AssetId() ? scene.config.shared.assets->get<MultiShader>(mesh->shaderId) : Holder<MultiShader>(scene.shaderSprite, nullptr);
 				Holder<Shader> shader = pickShaderVariant(+multiShader, mesh, textureShaderVariant(texture->flags | (TextureFlags)(1u << 31)), renderMode, false);
 
 				UniOptions uniOptions;
@@ -1646,7 +1646,7 @@ namespace cage
 					viewport.ambientLight = Vec4(colorGammaToLinear(camera.camera.ambientColor) * camera.camera.ambientIntensity, 0);
 					viewport.skyLight = Vec4(colorGammaToLinear(camera.camera.skyColor) * camera.camera.skyIntensity, 0);
 					viewport.viewport = Vec4(Vec2(), Vec2(camera.resolution));
-					viewport.time = Vec4(scene.config.shared.frameIndex % 10'000, (scene.config.shared.currentTime % uint64(1e6)) / 1e6, (scene.config.shared.currentTime % uint64(1e9)) / 1e9, 0);
+					viewport.time = Vec4(scene.config.shared.frameIndex % 10'000, (scene.config.shared.currentTime.value % (uint64)1'000'000) / 1e6, (scene.config.shared.currentTime.value % (uint64)1'000'000'000) / 1e9, 0);
 					buffViewport = newGraphicsBuffer(scene.config.shared.device, sizeof(viewport), "UniViewport");
 					buffViewport->writeStruct(viewport);
 				}
@@ -1664,7 +1664,7 @@ namespace cage
 
 			Holder<ShadowRender> createShadowRenderBase(Entity *e, const LightComponent &lc, const ShadowmapComponent &sc)
 			{
-				CAGE_ASSERT(e->id() != 0); // lights with shadowmap may not be anonymous
+				CAGE_ASSERT(e->id() != EntityId()); // lights with shadowmap may not be anonymous
 
 				Holder<ShadowRender> data = systemMemory().createHolder<ShadowRender>(scene, camera);
 
@@ -2183,7 +2183,7 @@ namespace cage
 	{
 		for (auto &it : animations)
 		{
-			if (!it.animation)
+			if (it.animationId == AssetId())
 			{
 				it = layer;
 				return *this;
@@ -2205,10 +2205,10 @@ namespace cage
 		return *this;
 	}
 
-	SkeletalAnimationComponent &SkeletalAnimationComponent::set(uint32 animation)
+	SkeletalAnimationComponent &SkeletalAnimationComponent::set(AssetId animation)
 	{
 		clear();
-		animations[0].animation = animation;
+		animations[0].animationId = animation;
 		return *this;
 	}
 }

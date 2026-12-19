@@ -12,8 +12,8 @@ namespace cage
 		String inputDirectory; // c:/asset
 		String inputName; // path/file?specifier;identifier
 		String outputDirectory; // c:/data
-		uint32 outputName = 0; // 123456789
-		uint32 schemeIndex = 0;
+		AssetId outputName = {}; // 123456789
+		SchemeIndex schemeIndex = {};
 
 		// derived names
 		String inputFileName; // c:/asset/path/file

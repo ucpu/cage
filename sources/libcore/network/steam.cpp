@@ -473,7 +473,7 @@ namespace cage
 							ESteamNetworkingAvailability a = sockets->InitAuthentication();
 							if (networkingAvailable(a))
 								break;
-							threadSleep(5'000);
+							threadSleep(Time(5'000));
 							SteamAPI_RunCallbacks();
 							SteamGameServer_RunCallbacks();
 						}
@@ -496,7 +496,7 @@ namespace cage
 							ESteamNetworkingAvailability a = utils->GetRelayNetworkStatus(nullptr);
 							if (networkingAvailable(a))
 								break;
-							threadSleep(5'000);
+							threadSleep(Time(5'000));
 							SteamAPI_RunCallbacks();
 							SteamGameServer_RunCallbacks();
 						}

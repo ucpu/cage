@@ -56,4 +56,12 @@ void testStdHash()
 		s.insert(c.share());
 		CAGE_TEST(s.size() == 3);
 	}
+
+	{
+		CAGE_TESTCASE("tagged integer");
+		CAGE_TEST(std::hash<AssetId>()(AssetId(42)) != std::hash<AssetId>()(AssetId(13)));
+		std::unordered_set<AssetId> s;
+		s.insert(AssetId(42));
+		s.insert(AssetId(13));
+	}
 }

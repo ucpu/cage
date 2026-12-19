@@ -11,8 +11,8 @@ namespace cage
 
 	namespace detail
 	{
-		CAGE_ENGINE_API extern uint32 GuiTextFontDefault;
-		CAGE_ENGINE_API extern uint64 GuiTooltipDelayDefault;
+		CAGE_ENGINE_API extern AssetId GuiTextFontDefault;
+		CAGE_ENGINE_API extern Time GuiTooltipDelayDefault;
 	}
 
 	struct CAGE_ENGINE_API GuiSkinIndex
@@ -28,16 +28,16 @@ namespace cage
 
 	struct CAGE_ENGINE_API GuiParentComponent
 	{
-		uint32 parent = 0;
+		EntityId parent = {};
 		sint32 order = 0;
 	};
 
 	struct CAGE_ENGINE_API GuiImageComponent
 	{
-		uint64 animationStart = m; // -1 will be replaced by current time
+		Time animationStart = Time(m); // -1 will be replaced by current time
 		Vec2 textureUvOffset;
 		Vec2 textureUvSize = Vec2(1);
-		uint32 textureName = 0;
+		AssetId textureId = {};
 	};
 
 	enum class ImageModeEnum : uint32
@@ -59,13 +59,13 @@ namespace cage
 	struct CAGE_ENGINE_API GuiTextComponent
 	{
 		String value; // list of parameters separated by '|' when formatted, otherwise the string as is
-		uint32 textId = 0;
+		TextId textId = {};
 	};
 
 	struct CAGE_ENGINE_API GuiTextFormatComponent
 	{
 		Vec3 color = Vec3::Nan(); // sRGB
-		uint32 font = detail::GuiTextFontDefault;
+		AssetId font = detail::GuiTextFontDefault;
 		Real size = Real::Nan();
 		Real lineSpacing = Real::Nan();
 		TextAlignEnum align = (TextAlignEnum)m;
@@ -138,7 +138,7 @@ namespace cage
 	{
 		using TooltipCallback = Delegate<void(const GuiTooltipConfig &)>;
 		TooltipCallback tooltip;
-		uint64 delay = detail::GuiTooltipDelayDefault; // duration to hold cursor over the widget before showing the tooltip
+		Time delay = detail::GuiTooltipDelayDefault; // duration to hold cursor over the widget before showing the tooltip
 		bool enableForDisabled = true; // allow showing the tooltip even if the widget is disabled
 	};
 
@@ -352,7 +352,7 @@ namespace cage
 	namespace privat
 	{
 		CAGE_ENGINE_API GuiTooltipComponent::TooltipCallback guiTooltipText(const GuiTextComponent *txt);
-		CAGE_ENGINE_API GuiTooltipComponent::TooltipCallback guiTooltipText(Entity *e, uint32 textId, const String &txt);
+		CAGE_ENGINE_API GuiTooltipComponent::TooltipCallback guiTooltipText(Entity *e, TextId textId, const String &txt);
 	}
 
 	namespace detail
@@ -360,7 +360,7 @@ namespace cage
 		CAGE_ENGINE_API void guiDestroyChildrenRecursively(Entity *e);
 		CAGE_ENGINE_API void guiDestroyEntityRecursively(Entity *e);
 
-		template<uint32 TextId, StringLiteral Text = "">
+		template<TextId TextId, StringLiteral Text = "">
 		GuiTooltipComponent::TooltipCallback guiTooltipText()
 		{
 			static constexpr GuiTextComponent txt{ Text.value, TextId };

@@ -16,15 +16,15 @@ namespace cage
 		void importBuffer(PointerRange<const char> buffer);
 		Holder<PointerRange<char>> exportBuffer() const;
 
-		void set(uint32 id, const String &text, const LanguageCode &language);
-		uint32 set(const String &name, const String &text, const LanguageCode &language);
+		void set(TextId id, const String &text, const LanguageCode &language);
+		TextId set(const String &name, const String &text, const LanguageCode &language);
 
 		Holder<PointerRange<LanguageCode>> allLanguages() const;
 		Holder<PointerRange<String>> allNames() const;
-		Holder<PointerRange<uint32>> allIds() const;
+		Holder<PointerRange<TextId>> allIds() const;
 
 		// returns empty string if not found
-		String get(uint32 id, const LanguageCode &language) const;
+		String get(TextId id, const LanguageCode &language) const;
 	};
 
 	CAGE_CORE_API Holder<Texts> newTexts();
@@ -35,7 +35,7 @@ namespace cage
 	CAGE_CORE_API Holder<PointerRange<LanguageCode>> textsGetAvailableLanguages();
 	CAGE_CORE_API void textsAdd(const Texts *txt);
 	CAGE_CORE_API void textsRemove(const Texts *txt);
-	CAGE_CORE_API String textsGet(uint32 id, String params = "");
+	CAGE_CORE_API String textsGet(TextId id, String params = "");
 
 	CAGE_CORE_API String textFormat(String format, const String &params);
 }

@@ -113,8 +113,8 @@ namespace cage
 		impl->channelsMapping.clear();
 		impl->channels.clear();
 		impl->maskName = {};
-		impl->duration = 0;
-		impl->skeletonName = 0;
+		impl->duration = {};
+		impl->skeletonId = {};
 		impl->blendingMode = SkeletalAnimationBlendingModeFlags::Default;
 	}
 
@@ -164,7 +164,7 @@ namespace cage
 			ser << impl->channels;
 			ser << impl->maskName;
 			ser << impl->duration;
-			ser << impl->skeletonName;
+			ser << impl->skeletonId;
 			ser << impl->blendingMode;
 		}
 	}

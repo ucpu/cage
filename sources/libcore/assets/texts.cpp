@@ -23,7 +23,7 @@ namespace cage
 		struct LanguageValues : private Noncopyable
 		{
 			LanguageCode lang;
-			ankerl::unordered_dense::map<uint32, String> values;
+			ankerl::unordered_dense::map<TextId, String> values;
 		};
 
 		Serializer &operator<<(Serializer &s, const LanguageValues &v)
@@ -44,7 +44,7 @@ namespace cage
 			std::vector<LanguageValues> values;
 			FlatSet<LanguageCode> languages;
 			ankerl::unordered_dense::set<String> names;
-			FlatSet<uint32> ids;
+			FlatSet<TextId> ids;
 
 			void clear()
 			{
@@ -70,7 +70,7 @@ namespace cage
 				return std::move(buff);
 			}
 
-			ankerl::unordered_dense::map<uint32, String> &map(const LanguageCode &lang)
+			ankerl::unordered_dense::map<TextId, String> &map(const LanguageCode &lang)
 			{
 				for (auto &it : values)
 				{
@@ -110,19 +110,19 @@ namespace cage
 		impl->importBuffer(buffer);
 	}
 
-	void Texts::set(uint32 id, const String &text, const LanguageCode &language)
+	void Texts::set(TextId id, const String &text, const LanguageCode &language)
 	{
-		CAGE_ASSERT(id != 0);
+		CAGE_ASSERT(id != TextId());
 		TextsImpl *impl = (TextsImpl *)this;
 		impl->map(language)[id] = text;
 		impl->ids.insert(id);
 	}
 
-	uint32 Texts::set(const String &name, const String &text, const LanguageCode &language)
+	TextId Texts::set(const String &name, const String &text, const LanguageCode &language)
 	{
 		CAGE_ASSERT(name != "");
 		TextsImpl *impl = (TextsImpl *)this;
-		const uint32 id = HashString(name);
+		const TextId id = HashString(name);
 		set(id, text, language);
 		impl->names.insert(name);
 		return id;
@@ -140,15 +140,15 @@ namespace cage
 		return PointerRangeHolder<String>(impl->names.begin(), impl->names.end());
 	}
 
-	Holder<PointerRange<uint32>> Texts::allIds() const
+	Holder<PointerRange<TextId>> Texts::allIds() const
 	{
 		const TextsImpl *impl = (const TextsImpl *)this;
-		return PointerRangeHolder<uint32>(impl->ids.begin(), impl->ids.end());
+		return PointerRangeHolder<TextId>(impl->ids.begin(), impl->ids.end());
 	}
 
-	String Texts::get(uint32 id, const LanguageCode &language) const
+	String Texts::get(TextId id, const LanguageCode &language) const
 	{
-		CAGE_ASSERT(id != 0);
+		CAGE_ASSERT(id != TextId());
 		const TextsImpl *impl = (const TextsImpl *)this;
 		for (const auto &it : impl->values)
 		{
@@ -255,9 +255,9 @@ namespace cage
 		sources.erase(txt);
 	}
 
-	String textsGet(uint32 id, String params)
+	String textsGet(TextId id, String params)
 	{
-		if (id == 0)
+		if (id == TextId())
 			return params;
 		ScopeLock lock(mut, ReadLockTag());
 		for (const LanguageCode &lang : languages)

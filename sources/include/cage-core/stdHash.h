@@ -45,6 +45,12 @@ namespace std
 			}
 		}
 	};
+
+	template<class T, class Tag, bool Arithmetics>
+	struct hash<cage::TaggedInteger<T, Tag, Arithmetics>>
+	{
+		std::size_t operator()(const cage::TaggedInteger<T, Tag, Arithmetics> &v) const { return std::hash<T>()(v.value); }
+	};
 }
 
 #endif // guard_stdHash_ik4j1hb8vsaerg

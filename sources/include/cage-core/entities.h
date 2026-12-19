@@ -24,8 +24,8 @@ namespace cage
 		EntityComponent *defineComponent(EntityComponent *source);
 
 		EntityComponent *componentByDefinition(uint32 definitionIndex) const;
-		EntityComponent *componentByType(uint32 typeIndex) const;
-		Holder<PointerRange<EntityComponent *>> componentsByType(uint32 typeIndex) const;
+		EntityComponent *componentByType(TypeIndex typeIndex) const;
+		Holder<PointerRange<EntityComponent *>> componentsByType(TypeIndex typeIndex) const;
 		template<ComponentConcept T>
 		CAGE_FORCE_INLINE EntityComponent *component() const
 		{
@@ -36,11 +36,11 @@ namespace cage
 
 		Entity *createUnique(); // new entity with unique id
 		Entity *createAnonymous(); // new entity with id = 0, accessible only with the pointer
-		Entity *create(uint32 entityId); // must be non-zero
-		Entity *tryGet(uint32 entityId) const; // return nullptr if it does not exist
-		Entity *get(uint32 entityId) const; // throw if it does not exist
-		Entity *getOrCreate(uint32 entityId);
-		bool exists(uint32 entityId) const;
+		Entity *create(EntityId entityId); // must be non-zero
+		Entity *tryGet(EntityId entityId) const; // return nullptr if it does not exist
+		Entity *get(EntityId entityId) const; // throw if it does not exist
+		Entity *getOrCreate(EntityId entityId);
+		bool exists(EntityId entityId) const;
 		PointerRange<Entity *const> entities() const;
 		CAGE_FORCE_INLINE uint32 count() const { return numeric_cast<uint32>(entities().size()); }
 		bool valid(Entity *e) const;
@@ -52,7 +52,7 @@ namespace cage
 		EventDispatcher<bool(Entity *)> entityRemoved;
 
 	private:
-		EntityComponent *defineComponent_(uint32 typeIndex, const void *prototype);
+		EntityComponent *defineComponent_(TypeIndex typeIndex, const void *prototype);
 	};
 
 	struct CAGE_CORE_API EntityManagerCreateConfig
@@ -67,7 +67,7 @@ namespace cage
 	public:
 		EntityManager *manager() const;
 		uint32 definitionIndex() const;
-		uint32 typeIndex() const;
+		TypeIndex typeIndex() const;
 
 		PointerRange<Entity *const> entities() const;
 		CAGE_FORCE_INLINE uint32 count() const { return numeric_cast<uint32>(entities().size()); }
@@ -79,7 +79,7 @@ namespace cage
 	{
 	public:
 		EntityManager *manager() const;
-		uint32 id() const;
+		EntityId id() const;
 
 		CAGE_FORCE_INLINE void add(EntityComponent *component) { unsafeValue(component); }
 		template<ComponentConcept T>

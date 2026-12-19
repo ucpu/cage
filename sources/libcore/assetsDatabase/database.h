@@ -7,6 +7,7 @@
 
 #include <cage-core/assetsDatabase.h>
 #include <cage-core/files.h>
+#include <cage-core/stdHash.h>
 #include <cage-core/string.h> // StringComparatorFast
 
 namespace cage
@@ -38,7 +39,7 @@ namespace cage
 		String name;
 		String processor;
 		std::map<String, SchemeField> schemeFields;
-		uint32 schemeIndex = m;
+		SchemeIndex schemeIndex = SchemeIndex(m);
 
 		void parse(const Ini *ini);
 		Holder<Ini> getIni() const;
@@ -80,11 +81,11 @@ namespace cage
 		std::map<String, Holder<Scheme>, StringComparatorFast> schemes;
 		std::set<String, StringComparatorFast> ignoredExtensions;
 		std::set<String, StringComparatorFast> ignoredPaths;
-		std::unordered_set<uint32> injectedNames;
+		std::unordered_set<AssetId> injectedNames;
 
 		std::map<String, Holder<DatabaseAssetImpl>, StringComparatorFast> assets;
 		std::set<String, StringComparatorFast> corruptedDefinitions;
-		PathLastChange lastModificationTime;
+		FileTime lastModificationTime;
 	};
 }
 

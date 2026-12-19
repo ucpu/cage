@@ -288,7 +288,7 @@ namespace cage
 			CAGE_ASSERT(any(config.devices));
 			CAGE_ASSERT(none(config.devices & KeybindDevicesFlags::WheelRoll) || none(config.devices & KeybindDevicesFlags::WheelScroll)); // these two flags are mutually exclusive
 			CAGE_ASSERT(any(config.modes));
-			if (config.guiTextId == 0)
+			if (config.guiTextId == TextId())
 				config.guiTextId = HashString(config.id);
 			if (config.guiTextParameter.empty())
 				config.guiTextParameter = config.id;

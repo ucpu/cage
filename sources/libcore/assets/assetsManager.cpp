@@ -62,9 +62,9 @@ namespace cage
 			bool failed = false;
 			bool unloading = false;
 
-			explicit Asset(AssetsManagerImpl *impl, uint32 assetId);
-			explicit Asset(AssetsManagerImpl *impl, uint32 scheme, uint32 assetId, const String &textId, Holder<void> &&value);
-			explicit Asset(AssetsManagerImpl *impl, uint32 scheme, uint32 assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData);
+			explicit Asset(AssetsManagerImpl *impl, AssetId assetId);
+			explicit Asset(AssetsManagerImpl *impl, SchemeIndex scheme, AssetId assetId, const String &textId, Holder<void> &&value);
+			explicit Asset(AssetsManagerImpl *impl, SchemeIndex scheme, AssetId assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData);
 			~Asset();
 
 			AssetsManagerImpl *impl() const { return (AssetsManagerImpl *)assetsManager; };
@@ -168,10 +168,10 @@ namespace cage
 			std::vector<AssetsScheme> schemes;
 			std::atomic<sint32> workingCounter = 0;
 			std::atomic<sint32> existsCounter = 0;
-			uint32 generateId = 0;
-			ankerl::unordered_dense::map<uint32, Collection> privateIndex;
-			ankerl::unordered_dense::map<uint32, Holder<Asset>> publicIndex;
-			ankerl::unordered_dense::map<uint32, std::vector<Holder<Waiting>>> waitingIndex;
+			AssetId generateId = {};
+			ankerl::unordered_dense::map<AssetId, Collection> privateIndex;
+			ankerl::unordered_dense::map<AssetId, Holder<Asset>> publicIndex;
+			ankerl::unordered_dense::map<AssetId, std::vector<Holder<Waiting>>> waitingIndex;
 			std::vector<Holder<ConcurrentQueue<Work, RingBuffer>>> customProcessingQueues;
 			ConcurrentQueue<Holder<AsyncTask>, RingBuffer> tasksCleanupQueue;
 			ConcurrentQueue<Work, RingBuffer> fetchQueue;
@@ -248,7 +248,7 @@ namespace cage
 			void enqueueDecompress(Holder<Asset> asset)
 			{
 				CAGE_ASSERT(!asset->failed);
-				CAGE_ASSERT(asset->scheme < schemes.size());
+				CAGE_ASSERT(asset->scheme.value < schemes.size());
 				CAGE_ASSERT(asset->threadIndex == m || asset->threadIndex < customProcessingQueues.size());
 				CAGE_ASSERT(asset->decompress);
 				tasksCleanupQueue.push(tasksRunAsync("asset decompress", Delegate<void(Work &, uint32)>([](Work &w, uint32) { w.doDecompress(); }), systemMemory().createHolder<Work>(std::move(asset))));
@@ -257,7 +257,7 @@ namespace cage
 			void enqueueLoad(Holder<Asset> asset)
 			{
 				CAGE_ASSERT(!asset->failed);
-				CAGE_ASSERT(asset->scheme < schemes.size());
+				CAGE_ASSERT(asset->scheme.value < schemes.size());
 				CAGE_ASSERT(asset->threadIndex == m || asset->threadIndex < customProcessingQueues.size());
 				CAGE_ASSERT(asset->load);
 				if (asset->threadIndex == m)
@@ -335,7 +335,7 @@ namespace cage
 				}
 			}
 
-			void unpublish(uint32 assetId)
+			void unpublish(AssetId assetId)
 			{
 				// public mutex already locked
 
@@ -347,7 +347,7 @@ namespace cage
 
 		void defaultFetch(AssetContext *asset);
 
-		Asset::Asset(AssetsManagerImpl *impl, uint32 assetId) : AssetContext(impl, assetId)
+		Asset::Asset(AssetsManagerImpl *impl, AssetId assetId) : AssetContext(impl, assetId)
 		{
 			textId = Stringizer() + "<" + assetId + ">";
 			impl->existsCounter++;
@@ -362,23 +362,23 @@ namespace cage
 			return Stringizer() + "..." + subString(name, start, m);
 		}
 
-		Asset::Asset(AssetsManagerImpl *impl, uint32 scheme_, uint32 assetId, const String &textId_, Holder<void> &&value_) : AssetContext(impl, assetId)
+		Asset::Asset(AssetsManagerImpl *impl, SchemeIndex scheme_, AssetId assetId, const String &textId_, Holder<void> &&value_) : AssetContext(impl, assetId)
 		{
 			textId = textId_.empty() ? (Stringizer() + "<" + assetId + "> with value") : convert(textId_);
 			scheme = scheme_;
 			impl->existsCounter++;
-			*(AssetsScheme *)this = impl->schemes[scheme];
+			*(AssetsScheme *)this = impl->schemes[scheme.value];
 			assetHolder = std::move(value_);
 		}
 
-		Asset::Asset(AssetsManagerImpl *impl, uint32 scheme_, uint32 assetId, const String &textId_, const AssetsScheme &customScheme_, Holder<void> &&customData_) : AssetContext(impl, assetId)
+		Asset::Asset(AssetsManagerImpl *impl, SchemeIndex scheme_, AssetId assetId, const String &textId_, const AssetsScheme &customScheme_, Holder<void> &&customData_) : AssetContext(impl, assetId)
 		{
 			textId = textId_.empty() ? (Stringizer() + "<" + assetId + "> with custom scheme") : convert(textId_);
 			scheme = scheme_;
 			impl->existsCounter++;
 			*(AssetsScheme *)this = customScheme_;
-			threadIndex = impl->schemes[scheme].threadIndex; // prevent thread confusion
-			typeHash = impl->schemes[scheme].typeHash; // prevent type confusion
+			threadIndex = impl->schemes[scheme.value].threadIndex; // prevent thread confusion
+			typeHash = impl->schemes[scheme.value].typeHash; // prevent type confusion
 			customData = std::move(customData_);
 		}
 
@@ -418,10 +418,10 @@ namespace cage
 				return;
 			}
 
-			CAGE_ASSERT(asset->scheme < asset->impl()->schemes.size());
+			CAGE_ASSERT(asset->scheme.value < asset->impl()->schemes.size());
 			CAGE_ASSERT(asset->threadIndex == m || asset->threadIndex < asset->impl()->customProcessingQueues.size());
 
-			for (uint32 n : asset->dependencies)
+			for (AssetId n : asset->dependencies)
 				asset->impl()->load(n);
 
 			if (asset->decompress && asset->compressedData.size())
@@ -487,7 +487,7 @@ namespace cage
 			{
 				Holder<Waiting> w = systemMemory().createHolder<Waiting>(asset.share());
 				ScopeLock lock(asset->impl()->publicMutex, WriteLockTag());
-				for (uint32 d : asset->dependencies)
+				for (AssetId d : asset->dependencies)
 					if (asset->impl()->publicIndex.count(d) == 0)
 						asset->impl()->waitingIndex[d].push_back(w.share());
 			}
@@ -521,7 +521,7 @@ namespace cage
 		{
 			ScopeGuard exit([&] { finish(); });
 
-			for (uint32 n : asset->dependencies)
+			for (AssetId n : asset->dependencies)
 				asset->impl()->unload(n);
 			asset->dependencies.clear();
 
@@ -555,9 +555,9 @@ namespace cage
 		}
 	}
 
-	void AssetsManager::load(uint32 assetId)
+	void AssetsManager::load(AssetId assetId)
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
 		ScopeLock lock(impl->privateMutex);
 		auto &c = impl->privateIndex[assetId];
@@ -570,9 +570,9 @@ namespace cage
 		}
 	}
 
-	void AssetsManager::unload(uint32 assetId)
+	void AssetsManager::unload(AssetId assetId)
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
 		ScopeLock lock(impl->privateMutex);
 		CAGE_ASSERT(impl->privateIndex.count(assetId) == 1);
@@ -588,9 +588,9 @@ namespace cage
 		}
 	}
 
-	void AssetsManager::reload(uint32 assetId)
+	void AssetsManager::reload(AssetId assetId)
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
 		ScopeLock lock(impl->privateMutex);
 		auto it = impl->privateIndex.find(assetId);
@@ -620,23 +620,23 @@ namespace cage
 		}
 	}
 
-	uint32 AssetsManager::generateUniqueId()
+	AssetId AssetsManager::generateUniqueId()
 	{
-		static constexpr uint32 a = (uint32)1 << 28;
-		static constexpr uint32 b = (uint32)1 << 30;
+		static constexpr AssetId a = AssetId((uint32)1 << 28);
+		static constexpr AssetId b = AssetId((uint32)1 << 30);
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
-		uint32 &name = impl->generateId;
+		AssetId &name = impl->generateId;
 		ScopeLock lock(impl->privateMutex);
 		if (name < a || name > b)
 			name = a;
 		while (impl->privateIndex.count(name))
-			name = name == b ? a : name + 1;
-		return name++;
+			name = name == b ? a : AssetId(name.value + 1);
+		return AssetId(name.value++);
 	}
 
-	AssetStateEnum AssetsManager::state(uint32 assetId) const
+	AssetStateEnum AssetsManager::state(AssetId assetId) const
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
 		const auto &publicIndex = impl->publicIndex;
 		ScopeLock lock(impl->publicMutex, ReadLockTag());
@@ -653,9 +653,9 @@ namespace cage
 		return AssetStateEnum::Ready;
 	}
 
-	AssetLabel AssetsManager::label(uint32 assetId) const
+	AssetLabel AssetsManager::label(AssetId assetId) const
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
 		const auto &publicIndex = impl->publicIndex;
 		ScopeLock lock(impl->publicMutex, ReadLockTag());
@@ -668,7 +668,7 @@ namespace cage
 		return it->second->textId;
 	}
 
-	void AssetsManager::listen(const String &address, uint16 port, uint64 listenerPeriod)
+	void AssetsManager::listen(const String &address, uint16 port, Time listenerPeriod)
 	{
 		class AssetListenerImpl : private Immovable
 		{
@@ -677,11 +677,11 @@ namespace cage
 			AssetsManager *const man = nullptr;
 			Holder<TcpConnection> tcp;
 			Holder<Thread> thread;
-			const uint64 period = 0;
+			const Time period = {};
 			const uint16 port = 0;
 			std::atomic<bool> stopping = false;
 
-			AssetListenerImpl(AssetsManager *man, const String &address, uint64 period, uint32 port) : address(address), man(man), period(period), port(port) { thread = newThread(Delegate<void()>().bind<AssetListenerImpl, &AssetListenerImpl::thrEntry>(this), "assets listener"); }
+			AssetListenerImpl(AssetsManager *man, const String &address, Time period, uint32 port) : address(address), man(man), period(period), port(port) { thread = newThread(Delegate<void()>().bind<AssetListenerImpl, &AssetListenerImpl::thrEntry>(this), "assets listener"); }
 
 			~AssetListenerImpl()
 			{
@@ -710,7 +710,7 @@ namespace cage
 						String line;
 						while (tcp->readLine(line))
 						{
-							const uint32 name = HashString(line);
+							const AssetId name = HashString(line);
 							CAGE_LOG(SeverityEnum::Info, "assetsManager", Stringizer() + "reloading asset: " + line + " (" + name + ")");
 							man->reload(name);
 						}
@@ -769,25 +769,25 @@ namespace cage
 		return impl->workingCounter == 0 && impl->existsCounter == 0;
 	}
 
-	void AssetsManager::defineScheme_(uint32 typeHash, uint32 scheme, const AssetsScheme &value, bool allowOverride)
+	void AssetsManager::defineScheme_(TypeHash typeHash, SchemeIndex scheme, const AssetsScheme &value, bool allowOverride)
 	{
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
 		CAGE_ASSERT(typeHash != m);
-		CAGE_ASSERT(scheme < impl->schemes.size());
+		CAGE_ASSERT(scheme.value < impl->schemes.size());
 		CAGE_ASSERT(value.typeHash == typeHash);
 		CAGE_ASSERT(value.threadIndex == m || value.threadIndex < impl->customProcessingQueues.size());
 		if (!allowOverride)
 		{
-			CAGE_ASSERT(impl->schemes[scheme].typeHash == m); // the scheme was not defined previously
+			CAGE_ASSERT(impl->schemes[scheme.value].typeHash == m); // the scheme was not defined previously
 		}
-		impl->schemes[scheme] = value;
+		impl->schemes[scheme.value] = value;
 	}
 
-	void AssetsManager::load_(uint32 scheme, uint32 assetId, const String &textId, Holder<void> &&value)
+	void AssetsManager::load_(SchemeIndex scheme, AssetId assetId, const String &textId, Holder<void> &&value)
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
-		CAGE_ASSERT(scheme < impl->schemes.size());
+		CAGE_ASSERT(scheme.value < impl->schemes.size());
 		ScopeLock lock(impl->privateMutex);
 		auto &c = impl->privateIndex[assetId];
 		c.fabricated = true;
@@ -797,11 +797,11 @@ namespace cage
 		impl->publish(std::move(asset));
 	}
 
-	void AssetsManager::load_(uint32 scheme, uint32 assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData)
+	void AssetsManager::load_(SchemeIndex scheme, AssetId assetId, const String &textId, const AssetsScheme &customScheme, Holder<void> &&customData)
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		AssetsManagerImpl *impl = (AssetsManagerImpl *)this;
-		CAGE_ASSERT(scheme < impl->schemes.size());
+		CAGE_ASSERT(scheme.value < impl->schemes.size());
 		CAGE_ASSERT(customScheme.threadIndex == m);
 		CAGE_ASSERT(customScheme.typeHash == m);
 		ScopeLock lock(impl->privateMutex);
@@ -824,14 +824,14 @@ namespace cage
 		}
 	}
 
-	Holder<void> AssetsManager::get1_(uint32 scheme, uint32 assetId) const
+	Holder<void> AssetsManager::get1_(SchemeIndex scheme, AssetId assetId) const
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
 		const auto &schemes = impl->schemes;
 		const auto &publicIndex = impl->publicIndex;
-		CAGE_ASSERT(scheme < schemes.size());
-		CAGE_ASSERT(schemes[scheme].load);
+		CAGE_ASSERT(scheme.value < schemes.size());
+		CAGE_ASSERT(schemes[scheme.value].load);
 		ScopeLock lock(impl->publicMutex, ReadLockTag());
 		auto it = publicIndex.find(assetId);
 		if (it == publicIndex.end())
@@ -844,9 +844,9 @@ namespace cage
 		return a->ref.share();
 	}
 
-	Holder<void> AssetsManager::get2_(uint32 typeHash, uint32 assetId) const
+	Holder<void> AssetsManager::get2_(TypeHash typeHash, AssetId assetId) const
 	{
-		CAGE_ASSERT(assetId != 0 && assetId != m);
+		CAGE_ASSERT(assetId != AssetId() && assetId != AssetId(m));
 		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
 		const auto &publicIndex = impl->publicIndex;
 		ScopeLock lock(impl->publicMutex, ReadLockTag());
@@ -861,11 +861,11 @@ namespace cage
 		return a->ref.share();
 	}
 
-	uint32 AssetsManager::schemeTypeHash_(uint32 scheme) const
+	TypeHash AssetsManager::schemeTypeHash_(SchemeIndex scheme) const
 	{
 		const AssetsManagerImpl *impl = (const AssetsManagerImpl *)this;
-		CAGE_ASSERT(scheme < impl->schemes.size());
-		return impl->schemes[scheme].typeHash;
+		CAGE_ASSERT(scheme.value < impl->schemes.size());
+		return impl->schemes[scheme.value].typeHash;
 	}
 
 	Holder<AssetsManager> newAssetsManager(const AssetsManagerCreateConfig &config)
@@ -875,7 +875,7 @@ namespace cage
 
 	namespace
 	{
-		constexpr uint32 CurrentAssetVersion = 6;
+		constexpr uint32 CurrentAssetVersion = 7;
 
 		void defaultFetch(AssetContext *asset)
 		{
@@ -907,18 +907,18 @@ namespace cage
 			if (h.version != CurrentAssetVersion)
 				CAGE_THROW_ERROR(Exception, "cage asset version mismatch");
 			asset->textId = h.textId;
-			if (h.scheme >= impl->schemes.size())
+			if (h.scheme.value >= impl->schemes.size())
 				CAGE_THROW_ERROR(Exception, "cage asset scheme out of range");
 			asset->scheme = h.scheme;
 
-			*((AssetsScheme *)asset) = impl->schemes[asset->scheme];
-			if (!impl->schemes[asset->scheme].load)
+			*((AssetsScheme *)asset) = impl->schemes[asset->scheme.value];
+			if (!impl->schemes[asset->scheme.value].load)
 				return;
 
 			{
-				PointerRangeHolder<uint32> deps;
+				PointerRangeHolder<AssetId> deps;
 				deps.resize(h.dependenciesCount);
-				file->read(bufferCast<char, uint32>(deps));
+				file->read(bufferCast<char, AssetId>(deps));
 				asset->dependencies = std::move(deps);
 			}
 
@@ -931,9 +931,9 @@ namespace cage
 
 			CAGE_ASSERT(file->tell() == file->size());
 
-			const auto f = impl->schemes[asset->scheme].fetch;
+			const auto f = impl->schemes[asset->scheme.value].fetch;
 			if (f && f != AssetDelegate().bind<defaultFetch>())
-				impl->schemes[asset->scheme].fetch(asset);
+				impl->schemes[asset->scheme.value].fetch(asset);
 		}
 
 		void defaultDecompress(AssetContext *asset)
@@ -950,7 +950,7 @@ namespace cage
 		decompress.bind<defaultDecompress>();
 	}
 
-	AssetHeader::AssetHeader(const String &name_, uint16 schemeIndex)
+	AssetHeader::AssetHeader(const String &name_, SchemeIndex schemeIndex)
 	{
 		version = CurrentAssetVersion;
 		String name = name_;

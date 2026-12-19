@@ -14,7 +14,24 @@ namespace cage
 		template<class T, class... U>
 		concept WasmAnyOfConcept = (std::same_as<T, U> || ...);
 		template<class T>
-		concept WasmParameterConcept = WasmAnyOfConcept<T, sint32, uint32, sint64, uint64, float, double, void>;
+		concept WasmCoreParameterConcept = WasmAnyOfConcept<T, sint32, uint32, sint64, uint64>;
+		template<typename>
+		struct WasmIsTaggedInteger : std::false_type
+		{};
+		template<typename T, typename Tag, bool Arithmetics>
+		struct WasmIsTaggedInteger<TaggedInteger<T, Tag, Arithmetics>> : std::true_type
+		{};
+		template<typename T>
+		concept WasmTaggedIntegerConcept = WasmIsTaggedInteger<T>::value && WasmCoreParameterConcept<typename T::value_type>;
+		template<class T>
+		concept WasmEnumConcept = std::is_enum_v<T> && WasmCoreParameterConcept<std::underlying_type_t<T>>;
+		template<class T>
+		concept WasmParameterConcept = WasmCoreParameterConcept<T> || WasmTaggedIntegerConcept<T> || WasmEnumConcept<T> || WasmAnyOfConcept<T, float, double, void>;
+		static_assert(WasmParameterConcept<uint32>);
+		static_assert(!WasmParameterConcept<uint16>);
+		static_assert(WasmParameterConcept<WasmPtr>);
+		static_assert(!WasmParameterConcept<TaggedInteger<uint16, uint16, false>>);
+		static_assert(WasmParameterConcept<float>);
 
 		enum class WasmTypeEnum : uint8
 		{
@@ -29,6 +46,10 @@ namespace cage
 		template<WasmParameterConcept T>
 		consteval WasmTypeEnum wasmType()
 		{
+			if constexpr (WasmTaggedIntegerConcept<T>)
+				return wasmType<typename T::value_type>();
+			if constexpr (WasmEnumConcept<T>)
+				return wasmType<std::underlying_type_t<T>>();
 			if constexpr (std::is_same_v<T, void>)
 				return WasmTypeEnum::Void;
 			if constexpr (std::is_same_v<T, sint32> || std::is_same_v<T, uint32>)
@@ -184,7 +205,7 @@ namespace cage
 		bool owned() const { return owned_; }
 		void disown() { owned_ = false; }
 
-		uint32 wasmAddr() const { return wasmPtr_; }
+		WasmPtr wasmAddr() const { return wasmPtr_; }
 		void *nativeAddr() const;
 
 		uint32 size() const { return size_; }
@@ -225,7 +246,7 @@ namespace cage
 		WasmInstance *instance_ = nullptr;
 		uint32 size_ = 0;
 		uint32 capacity_ = 0;
-		uint32 wasmPtr_ = 0;
+		WasmPtr wasmPtr_ = {};
 		bool owned_ = false;
 	};
 
@@ -256,13 +277,13 @@ namespace cage
 
 		Holder<WasmModule> module() const;
 
-		void *wasm2native(uint32 address, uint32 size = 0);
-		uint32 native2wasm(void *address, uint32 size = 0);
-		uint32 malloc(uint32 size);
-		void free(uint32 wasmAddr);
-		uint32 strLen(uint32 wasmAddr);
+		void *wasm2native(WasmPtr address, uint32 size = 0);
+		WasmPtr native2wasm(void *address, uint32 size = 0);
+		WasmPtr malloc(uint32 size);
+		void free(WasmPtr wasmAddr);
+		uint32 strLen(WasmPtr wasmAddr);
 		WasmBuffer allocate(uint32 size, uint32 capacity = 0, bool owned = true);
-		WasmBuffer adapt(uint32 wasmAddr, uint32 size, bool owned = false);
+		WasmBuffer adapt(WasmPtr wasmAddr, uint32 size, bool owned = false);
 
 		template<class T>
 		CAGE_FORCE_INLINE WasmFunction<T> function(const WasmName &name)

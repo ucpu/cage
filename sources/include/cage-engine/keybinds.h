@@ -66,7 +66,7 @@ namespace cage
 	{
 		String id;
 		String guiTextParameter;
-		uint32 guiTextId = 0;
+		TextId guiTextId = {};
 		sint32 eventOrder = 0;
 		sint32 displayOrder = 0;
 		ModifiersFlags requiredFlags = ModifiersFlags::None;

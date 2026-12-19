@@ -26,14 +26,14 @@ namespace cage
 
 			BuilderItem text(const GuiTextComponent &txt);
 			BuilderItem text(const String &txt);
-			BuilderItem text(uint32 textId, const String &parameters = "");
+			BuilderItem text(TextId textId, const String &parameters = "");
 			BuilderItem textFormat(const GuiTextFormatComponent &textFormat);
 			BuilderItem textColor(Vec3 color);
 			BuilderItem textSize(Real size);
 			BuilderItem textAlign(TextAlignEnum align);
-			BuilderItem textFont(uint32 font);
+			BuilderItem textFont(AssetId font);
 			BuilderItem image(const GuiImageComponent &img);
-			BuilderItem image(uint32 textureName);
+			BuilderItem image(AssetId textureId);
 			BuilderItem imageFormat(const GuiImageFormatComponent &imageFormat);
 			BuilderItem size(Vec2 size);
 			BuilderItem accent(Vec4 accent);
@@ -63,10 +63,10 @@ namespace cage
 			BuilderItem tooltip(const GuiTooltipComponent &t);
 			BuilderItem tooltip(const String &text, bool enableForDisabled = true)
 			{
-				(*this)->value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = privat::guiTooltipText(entity(), 0, text), .enableForDisabled = enableForDisabled };
+				(*this)->value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = privat::guiTooltipText(entity(), TextId(), text), .enableForDisabled = enableForDisabled };
 				return *this;
 			}
-			BuilderItem tooltip(uint32 textId, const String &text = "", bool enableForDisabled = true)
+			BuilderItem tooltip(TextId textId, const String &text = "", bool enableForDisabled = true)
 			{
 				(*this)->value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = privat::guiTooltipText(entity(), textId, text), .enableForDisabled = enableForDisabled };
 				return *this;
@@ -77,13 +77,13 @@ namespace cage
 				(*this)->template value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = detail::guiTooltipText<0, Text>(), .enableForDisabled = enableForDisabled };
 				return *this;
 			}
-			template<uint32 TextId, StringLiteral Text = "">
+			template<TextId TextId, StringLiteral Text = "">
 			BuilderItem tooltip(bool enableForDisabled = true)
 			{
 				(*this)->template value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = detail::guiTooltipText<TextId, Text>(), .enableForDisabled = enableForDisabled };
 				return *this;
 			}
-			template<uint32 TextId>
+			template<TextId TextId>
 			BuilderItem tooltip(const String &text, bool enableForDisabled = true)
 			{
 				(*this)->template value<GuiTooltipComponent>() = GuiTooltipComponent{ .tooltip = privat::guiTooltipText(entity(), TextId, text), .enableForDisabled = enableForDisabled };
@@ -98,7 +98,7 @@ namespace cage
 		class CAGE_ENGINE_API GuiBuilder : public Immovable
 		{
 		public:
-			[[nodiscard]] GuiBuilder &setNextName(uint32 name);
+			[[nodiscard]] GuiBuilder &setNextId(EntityId id);
 
 			[[nodiscard]] BuilderItem row(Real verticalAlign = GuiLayoutLineComponent().crossAlign);
 			[[nodiscard]] BuilderItem spacedRow(Real verticalAlign = GuiLayoutLineComponent().crossAlign);

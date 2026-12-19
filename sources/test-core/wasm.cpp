@@ -33,7 +33,7 @@ namespace
 		return std::abs(a - b) < 1e-12;
 	}
 
-	bool testStr(WasmInstance *inst, uint32 wasmAddr, const String &s)
+	bool testStr(WasmInstance *inst, WasmPtr wasmAddr, const String &s)
 	{
 		if (!wasmAddr)
 			return s == "";
@@ -118,16 +118,16 @@ namespace
 		Holder<WasmInstance> inst = wasmInstantiate(mod.share());
 		WasmFunction clear_string = inst->function<void()>("clear_string");
 		WasmFunction generate_string = inst->function<void(uint32)>("generate_string");
-		WasmFunction set_string = inst->function<void(uint32 addr, uint32 size)>("set_string");
-		WasmFunction get_string = inst->function<uint32()>("get_string");
+		WasmFunction set_string = inst->function<void(WasmPtr addr, uint32 size)>("set_string");
+		WasmFunction get_string = inst->function<WasmPtr()>("get_string");
 		WasmFunction get_length = inst->function<uint32()>("get_length");
 		WasmFunction print_string = inst->function<void()>("print_string");
 		generate_string(20);
 		print_string();
 		CAGE_TEST(get_length() == 20);
 		CAGE_TEST(testStr(+inst, get_string(), "ABCDEFGHIJKLMNOPQRST"));
-		CAGE_TEST(inst->strLen(get_string() + 10) == 10);
-		CAGE_TEST(inst->strLen(get_string() + 20) == 0);
+		CAGE_TEST(inst->strLen(get_string() + WasmPtr(10)) == 10);
+		CAGE_TEST(inst->strLen(get_string() + WasmPtr(20)) == 0);
 		{
 			auto buf = inst->allocate(30);
 			buf.write("hello");
@@ -140,12 +140,12 @@ namespace
 		{
 			CAGE_TESTCASE("invalid addresses");
 			CAGE_TEST_THROWN(inst->native2wasm(&mod));
-			CAGE_TEST_THROWN(inst->wasm2native(1'000'000'000));
-			CAGE_TEST_THROWN(inst->strLen(1'000'000'000));
+			CAGE_TEST_THROWN(inst->wasm2native(WasmPtr(1'000'000'000)));
+			CAGE_TEST_THROWN(inst->strLen(WasmPtr(1'000'000'000)));
 		}
 		{
 			CAGE_TESTCASE("invalid memory access inside wasm");
-			CAGE_TEST_THROWN(set_string(1'000'000'000, 32));
+			CAGE_TEST_THROWN(set_string(WasmPtr(1'000'000'000), 32));
 		}
 	}
 
@@ -182,8 +182,8 @@ namespace
 		Holder<WasmInstance> inst2 = wasmInstantiate(mod.share());
 		WasmFunction gen1 = inst1->function<void(uint32)>("generate_string");
 		WasmFunction gen2 = inst2->function<void(uint32)>("generate_string");
-		WasmFunction get1 = inst1->function<uint32()>("get_string");
-		WasmFunction get2 = inst2->function<uint32()>("get_string");
+		WasmFunction get1 = inst1->function<WasmPtr()>("get_string");
+		WasmFunction get2 = inst2->function<WasmPtr()>("get_string");
 		CAGE_TEST(testStr(+inst1, get1(), ""));
 		CAGE_TEST(testStr(+inst2, get2(), ""));
 		gen1(5);
@@ -216,8 +216,8 @@ namespace
 							  return a;
 						  }),
 				"cage_test_func2");
-			nats->add(Delegate<void(WasmInstance *, uint32)>(
-						  [&](WasmInstance *inst, uint32 addr)
+			nats->add(Delegate<void(WasmInstance *, WasmPtr)>(
+						  [&](WasmInstance *inst, WasmPtr addr)
 						  {
 							  CAGE_TEST(inst);
 							  CAGE_TEST(testStr(inst, addr, "hello"));
