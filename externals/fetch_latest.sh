@@ -30,3 +30,9 @@ git submodule update openxr-sdk/OpenXR-SDK
 
 # restore glslang - newer versions produce invalid spirv
 git submodule update spirv/glslang
+
+# restore tinyexr - newer version is drastically changed and i am too lazy to care
+git submodule update tinyexr/tinyexr
+
+# restore zstd - newer version causes crashes in some versions of clang compiler
+git submodule update zstd/zstd
