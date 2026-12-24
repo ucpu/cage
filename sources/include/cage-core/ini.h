@@ -41,7 +41,7 @@ namespace cage
 	public:
 		void clear();
 		void cleanUp();
-		void merge(const Ini *source, bool replaceLists = false); // items in this are overridden by items in source
+		void merge(const Ini *source, PointerRange<const String> sectionsAsLists = {}); // items in this are overridden by items in source
 		void parseCmd(uint32 argc, const char *const args[]); // clears this before parsing
 		void importBuffer(PointerRange<const char> buffer); // clears this before loading
 		void importFile(const String &filename); // clears this before loading

@@ -290,21 +290,25 @@ namespace cage
 		}
 	}
 
-	void Ini::merge(const Ini *source, bool replaceLists)
+	void Ini::merge(const Ini *source, PointerRange<const String> sectionsAsLists)
 	{
+		const auto &list = [&](const String &s) -> bool
+		{
+			for (const String &l : sectionsAsLists)
+				if (s == l)
+					return true;
+			return false;
+		};
+
 		for (const String &s : source->sections())
 		{
-			if (replaceLists && source->sectionExists(s))
-			{
-				for (const String &i : items(s))
-					if (isDigitsOnly(i))
-						itemRemove(s, i);
-			}
-
+			const bool l = list(s);
+			if (l)
+				sectionRemove(s);
 			for (const String &i : source->items(s))
 			{
 				const String v = source->get(s, i);
-				if (!replaceLists && v.empty())
+				if (!l && v.empty())
 					itemRemove(s, i);
 				else
 					set(s, i, v);

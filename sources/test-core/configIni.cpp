@@ -26,6 +26,8 @@ namespace
 	{
 		const auto aa = a->exportBuffer();
 		const auto bb = b->exportBuffer();
+		printf("%s\n\n", aa.data());
+		printf("%s\n\n", bb.data());
 		return (aa->size() == bb->size()) && detail::memcmp(aa->data(), bb->data(), aa->size()) == 0;
 	}
 
@@ -354,6 +356,7 @@ obi-van = kenobi
 [dune]
 spice = must flow
 [hitchhikers guide]
+42 = answer
 dont = panic
 question = of life, the universe, and everything
 vogon = administration
@@ -366,15 +369,12 @@ b
 c
 [shapes]
 =
-[noname]
-=
-=
 )";
 			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
 			a->importBuffer(first);
 			b->importBuffer(second);
 			c->importBuffer(result);
-			a->merge(+b, true);
+			a->merge(+b, PointerRange<const String>({ "elements", "shapes" }));
 			CAGE_TEST(matches(+a, +c));
 		}
 
@@ -413,8 +413,160 @@ hexagon
 			a->importBuffer(first);
 			b->importBuffer(second);
 			c->importBuffer(result);
-			b->merge(+a, true);
+			b->merge(+a, PointerRange<const String>({ "elements", "shapes" }));
 			CAGE_TEST(matches(+b, +c));
+		}
+	}
+
+	void testIniMerging2()
+	{
+		CAGE_TESTCASE("merging 2");
+
+		{ // replace list
+			static constexpr const char base[] = R"(
+[list]
+a
+b
+c
+)";
+			static constexpr const char merge[] = R"(
+[list]
+d
+)";
+			static constexpr const char expected[] = R"(
+[list]
+d
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list" }));
+			CAGE_TEST(matches(+a, +c));
+		}
+
+		{ // erase list
+			static constexpr const char base[] = R"(
+[list]
+a
+b
+c
+)";
+			static constexpr const char merge[] = R"(
+[list]
+=
+)";
+			static constexpr const char expected[] = R"(
+[list]
+=
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list" }));
+			CAGE_TEST(matches(+a, +c));
+		}
+
+		{ // preserve list
+			static constexpr const char base[] = R"(
+[list]
+a
+b
+c
+)";
+			static constexpr const char merge[] = R"(
+[haha]
+foo=bar
+)";
+			static constexpr const char expected[] = R"(
+[list]
+a
+b
+c
+[haha]
+foo = bar
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list" }));
+			CAGE_TEST(matches(+a, +c));
+		}
+
+		{ // preserve named value in base
+			static constexpr const char base[] = R"(
+[list]
+foo = bar
+a
+b
+c
+)";
+			static constexpr const char merge[] = R"(
+[list]
+=
+)";
+			static constexpr const char expected[] = R"(
+[list]
+=
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list" }));
+			CAGE_TEST(matches(+a, +c));
+		}
+
+		{ // preserve named value in merged
+			static constexpr const char base[] = R"(
+[list]
+a
+b
+c
+)";
+			static constexpr const char merge[] = R"(
+[list]
+foo = bar
+)";
+			static constexpr const char expected[] = R"(
+[list]
+foo = bar
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list" }));
+			CAGE_TEST(matches(+a, +c));
+		}
+
+		{ // multiple lists
+			static constexpr const char base[] = R"(
+[list1]
+a
+b
+)";
+			static constexpr const char merge[] = R"(
+[list2]
+d
+e
+)";
+			static constexpr const char expected[] = R"(
+[list1]
+a
+b
+[list2]
+d
+e
+)";
+			Holder<Ini> a = newIni(), b = newIni(), c = newIni();
+			a->importBuffer(base);
+			b->importBuffer(merge);
+			c->importBuffer(expected);
+			a->merge(+b, PointerRange<const String>({ "list1", "list2" }));
+			CAGE_TEST(matches(+a, +c));
 		}
 	}
 }
@@ -426,4 +578,5 @@ void testConfigIni()
 	testIniSaveLoad();
 	testIniCommandLine();
 	testIniMerging();
+	testIniMerging2();
 }
