@@ -26,8 +26,8 @@ namespace
 	{
 		const auto aa = a->exportBuffer();
 		const auto bb = b->exportBuffer();
-		printf("%s\n\n", aa.data());
-		printf("%s\n\n", bb.data());
+		//printf("%s\n\n", aa.data());
+		//printf("%s\n\n", bb.data());
 		return (aa->size() == bb->size()) && detail::memcmp(aa->data(), bb->data(), aa->size()) == 0;
 	}
 
