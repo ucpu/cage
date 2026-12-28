@@ -480,8 +480,8 @@ void processTexture()
 		const bool s2s = processor->property("convert") == "specularToSpecial";
 		const bool g2s = processor->property("convert") == "gltfToSpecial";
 		const bool s2c = toBool(processor->property("skyboxToCube"));
-		const bool pa = toBool(processor->property("premultiplyAlpha"));
 		const bool srgb = toBool(processor->property("srgb"));
+		const bool pa = toOptBool(processor->property("premultiplyAlpha"), srgb);
 		const bool normal = toBool(processor->property("normal"));
 		//const bool mips = toBool(processor->property("mipmaps"));
 		if ((h2n || s2s || g2s || normal) && pa)
@@ -579,7 +579,7 @@ void processTexture()
 	checkConsistency(target);
 
 	{ // premultiply alpha
-		if (toBool(processor->property("premultiplyAlpha")))
+		if (toOptBool(processor->property("premultiplyAlpha"), toBool(processor->property("srgb")) && images.parts[0].image->channels() == 4))
 		{
 			for (auto &it : images.parts)
 			{

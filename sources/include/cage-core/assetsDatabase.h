@@ -24,7 +24,6 @@ namespace cage
 
 	struct CAGE_CORE_API DatabaseStatus
 	{
-		//uint32 totalDefinitions = 0; // number of "*.assets" files
 		uint32 corruptedDefinitions = 0;
 		uint32 totalAssets = 0;
 		uint32 corruptedAssets = 0;

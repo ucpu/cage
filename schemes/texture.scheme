@@ -42,8 +42,7 @@ default = false
 [premultiplyAlpha]
 display = premultiply rgb with alpha
 hint = true for color images, false otherwise
-type = bool
-default = false
+type = optbool
 
 [srgb]
 display = srgb (degamma/linearize)

@@ -1,32 +1,16 @@
 []
 scheme = model
-fake.obj
-
-[]
-scheme = model
-uvs = false
+axes.obj
 bone.obj
-
-[]
-scheme = model
-normals = false
-icon.obj
-square.obj
-
-[]
-scheme = model
-uvs = false
-normals = false
-sphere.obj
+fake.obj
 guiElement.obj
+icon.obj
+sphere.obj
+square.obj
 
 []
 scheme = pack
 models.pack
-
-[]
-scheme = model
-axes.obj
 
 []
 scheme = texture

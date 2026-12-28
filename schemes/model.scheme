@@ -19,18 +19,15 @@ default = 1
 
 [uvs]
 display = export uvs
-type = bool
-default = true
+type = optbool
 
 [normals]
 display = export normals
-type = bool
-default = true
+type = optbool
 
 [bones]
 display = export bones
-type = bool
-default = false
+type = optbool
 
 [material]
 display = path to cpm material
@@ -39,12 +36,13 @@ type = string
 
 [passInvalidNormals]
 display = pass invalid normals
-hint = issue warning instead of error on invalid normal or (bi)tangent
+hint = invalid normals generate warnings instead of failing
 type = bool
 default = false
 
 [trianglesOnly]
 display = triangles only
+hint = discard non-triangle polygons
 type = bool
 default = false
 

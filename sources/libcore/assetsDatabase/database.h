@@ -27,7 +27,7 @@ namespace cage
 		String defaul;
 		String values;
 
-		bool valid() const;
+		bool validate();
 		bool applyToAssetField(String &val, const String &assetName) const;
 
 		friend Serializer &operator<<(Serializer &ser, const SchemeField &s);

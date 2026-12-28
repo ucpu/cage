@@ -33,3 +33,5 @@ int processAnalyze();
 void analyzeTexture();
 void analyzeFont();
 void analyzeSound();
+
+bool toOptBool(const String &str, bool defaul);

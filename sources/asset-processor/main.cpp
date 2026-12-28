@@ -67,3 +67,10 @@ int main(int argc, const char *args[])
 	AssetProcessor::writeLine("cage-error");
 	return 1;
 }
+
+bool toOptBool(const String &str, bool defaul)
+{
+	if (str == "auto")
+		return defaul;
+	return toBool(str);
+}

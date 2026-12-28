@@ -1,6 +1,5 @@
 []
 scheme = texture
-premultiplyAlpha = true
 srgb = true
 anisoFilter = 0
 keybindAdd.png

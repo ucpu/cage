@@ -31,7 +31,8 @@ namespace cage
 			CAGE_EVAL(CAGE_EXPAND_ARGS(GCHL_GENERATE, display, hint, type, min, max, values))
 #undef GCHL_GENERATE
 			fld.defaul = ini->getString(section, "default");
-			if (fld.valid())
+			CAGE_ASSERT(schemeFields.count(fld.name) == 0);
+			if (fld.validate())
 				schemeFields.emplace(fld.name, std::move(fld));
 			else
 			{
@@ -81,7 +82,7 @@ namespace cage
 		}
 	}
 
-	bool SchemeField::valid() const
+	bool SchemeField::validate()
 	{
 		try
 		{
@@ -92,6 +93,15 @@ namespace cage
 				if (!values.empty() || !min.empty() || !max.empty())
 					return false;
 				if (!defaul.empty() && !isBool(defaul))
+					return false;
+			}
+			else if (type == "optbool")
+			{
+				if (!values.empty() || !min.empty() || !max.empty())
+					return false;
+				if (defaul.empty())
+					defaul = "auto";
+				else if (defaul != "auto" && !isBool(defaul))
 					return false;
 			}
 			else if (type == "uint32")
@@ -213,6 +223,18 @@ namespace cage
 				return false;
 			}
 			val = Stringizer() + toBool(val);
+		}
+		else if (type == "optbool")
+		{
+			if (val != "auto")
+			{
+				if (!isBool(val))
+				{
+					CAGE_LOG(SeverityEnum::Error, "database", Stringizer() + "asset: " + assetName + ", property: " + name + ", value: " + val + ", is not auto nor bool");
+					return false;
+				}
+				val = Stringizer() + toBool(val);
+			}
 		}
 		else if (type == "uint32")
 		{

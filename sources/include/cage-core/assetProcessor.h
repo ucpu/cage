@@ -28,7 +28,7 @@ namespace cage
 		String property(const String &name) const;
 
 		static String readLine();
-		static void writeLine(const String &other);
+		static void writeLine(const String &line); // "use = file" or "ref = asset"
 		static void initializeSecondaryLog(const String &path);
 
 		// relative path is interpreted relative to the input file (unless specified otherwise)

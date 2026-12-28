@@ -168,17 +168,12 @@ namespace
 {
 	void setFlags(MeshComponentsFlags &flags, MeshComponentsFlags idx, bool available, const char *name)
 	{
-		const bool requested = toBool(processor->property(name));
+		CAGE_LOG(SeverityEnum::Info, "assetProcessor", cage::Stringizer() + "feature: " + name + ", available: " + available + ", requested: " + processor->property(name));
+		const bool requested = toOptBool(processor->property(name), available);
 		if (requested && !available)
-		{
-			CAGE_LOG_THROW(cage::String("requested feature: ") + name);
 			CAGE_THROW_ERROR(Exception, "requested feature not available");
-		}
 		if (requested)
-		{
 			flags |= idx;
-			CAGE_LOG(SeverityEnum::Info, "assetProcessor", cage::Stringizer() + "feature requested: " + name);
-		}
 	}
 
 	void printMaterial(const ModelHeader &dsm, const MeshImportMaterial &mat)
@@ -278,7 +273,7 @@ void processModel()
 	MeshImportConfig config = meshImportConfig();
 	config.materialPathOverride = processor->property("material");
 	config.materialNameAlternative = processor->inputSpec;
-	config.generateNormals = toBool(processor->property("normals"));
+	config.generateNormals = toOptBool(processor->property("normals"), false);
 	config.trianglesOnly = toBool(processor->property("trianglesOnly"));
 	config.passInvalidVectors = toBool(processor->property("passInvalidNormals"));
 	MeshImportResult result = meshImportFiles(processor->inputFileName, config);
