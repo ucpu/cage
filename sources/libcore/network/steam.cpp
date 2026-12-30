@@ -308,6 +308,7 @@ namespace cage
 		const ConfigUint32 confTimeoutConnected("cage/steamsocks/timeoutConnected", 30'000); // ms
 		const ConfigUint32 confBufferSize("cage/steamsocks/bufferSize", 4 * 1024 * 1024); // bytes
 		const ConfigUint32 confTransferRate("cage/steamsocks/transferRate", confBufferSize); // bytes/second
+		const ConfigBool confDiscardLargeUnrealiableMessages("cage/steamsocks/discardLargeUnreliableMessages", true);
 
 		constexpr uint32 LanesCount = 4;
 
@@ -656,9 +657,25 @@ namespace cage
 			{
 				CAGE_ASSERT(!buffer.empty());
 				CAGE_ASSERT(channel < LanesCount);
-				SteamNetworkingMessage_t *msg = utils->AllocateMessage(sizeof(uint16) + buffer.size());
+
+				// steam converts large unreliable messages to reliable
+				// we prefer to discard them
+				// see https://github.com/ValveSoftware/GameNetworkingSockets/issues/494
+				static constexpr uintPtr UnreliableThreshold = 15 * 1100 - 100;
+				if (!reliable && buffer.size() > UnreliableThreshold && confDiscardLargeUnrealiableMessages)
+				{
+					static bool logged = false;
+					if (!logged)
+					{
+						logged = true;
+						CAGE_LOG(SeverityEnum::Warning, "steamsocks", "discarding steam large unreliable message (this will be logged only once)");
+					}
+					return;
+				}
+
 				try
 				{
+					SteamNetworkingMessage_t *msg = utils->AllocateMessage(sizeof(uint16) + buffer.size());
 					if (!msg)
 						CAGE_THROW_ERROR(Exception, "failed to allocate new message for steam sockets");
 					*(uint16 *)msg->m_pData = reliable ? sendSequences[channel]++ : 0;

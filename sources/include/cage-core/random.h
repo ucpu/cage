@@ -65,9 +65,9 @@ namespace cage
 	template<class Cont>
 	void randomShuffle(Cont &cont, RandomGenerator &randomGen = detail::randomGenerator())
 	{
-		for (uint32 round = 0; round < 2; round++)
-			for (uintPtr i = 0; i < cont.size(); i++)
-				std::swap(cont[i], randomPick(cont, randomGen));
+		// fisher–yates shuffle
+		for (uintPtr i = 1; i < cont.size(); i++)
+			std::swap(cont[i], cont[randomGen.randomRange(uintPtr(0), i)]);
 	}
 }
 
